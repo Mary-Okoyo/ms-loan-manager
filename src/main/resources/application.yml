@@ -1,0 +1,39 @@
+#
+#spring:
+#  profiles:
+#    active: production
+#---
+#spring:
+#  config:
+#    activate:
+#      on-profile: development
+#  datasource:
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    username: root
+#    password: developer1234
+#    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:uhai_pos_test}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+#  jpa:
+#    hibernate:
+#      ddl-auto: update
+#    properties:
+#      hibernate:
+#        dialect: org.hibernate.dialect.MySQLDialect
+#    show-sql: false
+#---
+#
+#spring:
+#  config:
+#    activate:
+#      on-profile: production
+#  datasource:
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    username: ${MYSQLUSER}
+#    password: ${MYSQL_ROOT_PASSWORD}
+#    url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+#  jpa:
+#    hibernate:
+#      ddl-auto: update
+#    properties:
+#      hibernate:
+#        dialect: org.hibernate.dialect.MySQLDialect
+#    show-sql: false

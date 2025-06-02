@@ -1,0 +1,106 @@
+package com.example.uhai_pos_api.Helper;
+
+import com.example.uhai_pos_api.Account.Entity.AccountEntity;
+import com.example.uhai_pos_api.Account.Model.AccountModel;
+import com.example.uhai_pos_api.Customer.Entity.CustomerEntity;
+import com.example.uhai_pos_api.Customer.Model.CustomerModel;
+import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class Utils {
+
+   private final  CustomerRepo customerRepo;
+
+    public Utils(CustomerRepo customerRepo) {
+        this.customerRepo = customerRepo;
+    }
+
+    public String generateNextMemberNo(Integer posAccntId) {
+
+        String latestMemberNo = customerRepo.findLatestMemberNo(posAccntId); // e.g., "00025"
+
+        int nextNumber = 1;
+        if (latestMemberNo != null && latestMemberNo.matches("\\d+")) {
+            nextNumber = Integer.parseInt(latestMemberNo) + 1;
+        }
+
+        // Format: 5-digit number with leading zeros (e.g., 00026)
+        return String.format("%05d", nextNumber);
+    }
+
+
+    public  String toJson(Object obj) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            return mapper.writeValueAsString(obj);
+        } catch (Exception e) {
+            return "Error converting to JSON: " + e.getMessage();
+        }
+    }
+
+    public CustomerModel entityToModelMapper(CustomerEntity entity) {
+        CustomerModel customerModel = new CustomerModel();
+        try {
+            customerModel.setCustomerType(entity.getCustomerType());
+            customerModel.setId(entity.getId());
+            customerModel.setFullName(entity.getName());
+            customerModel.setEmail(entity.getEmail());
+            customerModel.setPrimaryPhone(entity.getPhoneNumber());
+            customerModel.setNationality(entity.getNationality());
+            customerModel.setCountryOfOrigin(entity.getOrigin());
+            customerModel.setNationalId(entity.getLocation());
+            customerModel.setSubCounty(entity.getSubCounty());
+            customerModel.setWard(entity.getWard());
+            customerModel.setSubLocation(entity.getSublocation());
+            customerModel.setVillage(entity.getVillage());
+            customerModel.setNextOfKinName(entity.getNextOfKin());
+            customerModel.setNextOfKinMobile(entity.getNextOfKinMobile());
+            customerModel.setNextOfKinRelationship(entity.getNextOfKinRelationship());
+            customerModel.setInpl(entity.getInpl());
+            customerModel.setPosAccntId(entity.getPosAccntId());
+            customerModel.setIsActive(entity.getIsActive());
+            customerModel.setMemberNo(entity.getMemberNo());
+
+            customerModel.setStudentId(entity.getCountry());
+            customerModel.setUniversityName(entity.getCompanyName());
+            customerModel.setAlternatePhone(entity.getTaxNo());
+            customerModel.setCampus(entity.getCampus());
+            customerModel.setYearOfStudy(entity.getYearOfStudy());
+            customerModel.setProgramme(entity.getProgramme());
+
+            customerModel.setKraPin(entity.getKraPin());
+            customerModel.setVillageElderName(entity.getVillageElderName());
+            customerModel.setVillageElderMobileNumber(entity.getVillageElderMobileNumber());
+            customerModel.setAssistantChiefName(entity.getAssistantChiefName());
+            customerModel.setAssistantChiefMobileNumber(entity.getAssistantChiefMobileNumber());
+            customerModel.setVillageHealthPromoterName(entity.getVillageHealthPromoterName());
+            customerModel.setVillageHealthPromoterMobileNumber(entity.getVillageHealthPromoterMobileNumber());
+            customerModel.setPreferredSubLocationHospital(entity.getPreferredSubLocationHospital());
+
+        } catch (Exception e) {
+           System.out.println("Error on Customer entityToModelMapper " + e.getMessage());
+        }
+        return customerModel;
+    }
+
+    public AccountModel entityToModelMapper(AccountEntity entity) {
+        AccountModel model = new  AccountModel();
+        try {
+
+            model.setAccountEmail(entity.getAccountEmail());
+            model.setAccountId(entity.getAccountId());
+            model.setAccountLocation(entity.getAccountLocation());
+            model.setAccountName(entity.getAccountName());
+            model.setAccountPhoneNo(entity.getAccountPhoneNo());
+            model.setAccountTypeId(entity.getPosAccountTypeId());
+
+        } catch (Exception e) {
+            System.out.println("Error on Account entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+}
