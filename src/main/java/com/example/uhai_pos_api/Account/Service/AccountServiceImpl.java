@@ -17,14 +17,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService{
 
-    private AccountEntityRepo accountEntityRepo;
+    private final AccountEntityRepo accountEntityRepo;
 
-    private PosAccountTypeRepo posAccountTypeRepo;
+    private final PosAccountTypeRepo posAccountTypeRepo;
 
-    private Utils utils;
+    private final Utils utils;
 
     @Override
-    public ApiResponse getAllAccountByAccountTypeId(long accountTypeId) {
+    public ApiResponse getAllAccountByAccountTypeId(Integer accountTypeId) {
         ApiResponse apiResponse=new ApiResponse();
         List<AccountEntity> accountEntityList=accountEntityRepo.getAccountEntityByPosAccountTypeId(accountTypeId);
         apiResponse.setStatusCode("0");
@@ -34,14 +34,8 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
-    public ApiResponse createAccount(AccountDto accountDto) {
-        ApiResponse apiResponse=new ApiResponse();
-
-        if(accountEntityRepo.existsByAccountId(accountDto.getAccountId())){
-            apiResponse.setStatusCode("1");
-            apiResponse.setMessage("Account already exists");
-            return apiResponse;
-        }
+    public ApiResponse createOrUpdateAccount(AccountDto accountDto) {
+        ApiResponse apiResponse = new ApiResponse();
 
         if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId())){
             apiResponse.setStatusCode("1");
@@ -49,8 +43,13 @@ public class AccountServiceImpl implements AccountService{
             return apiResponse;
         }
 
-        AccountEntity accountEntity = new AccountEntity();
-        accountEntity.setAccountId(accountDto.getAccountId());
+        boolean exists = accountEntityRepo.existsByAccountId(accountDto.getAccountId());
+
+        AccountEntity accountEntity = exists ? accountEntityRepo.findByAccountId(accountDto.getAccountId()) : new AccountEntity();
+
+        if(!exists)
+            accountEntity.setAccountId(accountDto.getAccountId());
+
         accountEntity.setAccountName(accountDto.getAccountName());
         accountEntity.setAccountEmail(accountDto.getAccountEmail());
         accountEntity.setAccountPhoneNo(accountDto.getAccountPhoneNo());
@@ -61,8 +60,10 @@ public class AccountServiceImpl implements AccountService{
         AccountModel accountModel = utils.entityToModelMapper(savedEntity);
 
         apiResponse.setStatusCode("0");
-        apiResponse.setMessage("Account created successfully");
+        apiResponse.setMessage(exists ? "Account updated successfully" : "Account created successfully");
         apiResponse.setData(accountModel);
         return apiResponse;
+
     }
+
 }

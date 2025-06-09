@@ -5,8 +5,10 @@ import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
 
-public interface AccountEntityRepo extends CrudRepository<AccountEntity, Long> {
-    List<AccountEntity> getAccountEntityByPosAccountTypeId(long posAccountTypeId);
+public interface AccountEntityRepo extends CrudRepository<AccountEntity, Integer> {
+    List<AccountEntity> getAccountEntityByPosAccountTypeId(Integer posAccountTypeId);
 
-    Boolean existsByAccountId(long accountId);
+    Boolean existsByAccountId(Integer accountId);
+
+    AccountEntity findByAccountId(Integer accountId);
 }

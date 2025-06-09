@@ -25,6 +25,9 @@ app:
       consumer-key: uhai_pos_api
       consumer-secret: test
 
+loyalty-url: https://uhaiposapi-production-092e.up.railway.app/
+
+post-points-url: ${loyalty-url}api/v1/loyalty/history/record
 
 
 

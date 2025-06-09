@@ -7,7 +7,7 @@ import com.example.uhai_pos_api.Helper.ApiResponse;
 import java.util.List;
 
 public interface AccountService {
-    ApiResponse getAllAccountByAccountTypeId(long accountTypeId);
+    ApiResponse getAllAccountByAccountTypeId(Integer accountTypeId);
 
-    ApiResponse createAccount(AccountDto accountDto);
+    ApiResponse createOrUpdateAccount(AccountDto accountDto);
 }
