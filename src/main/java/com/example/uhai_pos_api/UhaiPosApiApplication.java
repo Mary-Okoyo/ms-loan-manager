@@ -2,6 +2,7 @@ package com.example.uhai_pos_api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 public class UhaiPosApiApplication {
@@ -9,4 +10,5 @@ public class UhaiPosApiApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(UhaiPosApiApplication.class, args);
 	}
+
 }

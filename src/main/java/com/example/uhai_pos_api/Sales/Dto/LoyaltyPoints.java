@@ -4,7 +4,7 @@ public interface LoyaltyPoints {
 
     Integer getSaleId();
     Integer getGroupId();
-    String getDescription();
+    Integer getCustomerId();
     Double getPoints();
 
 }

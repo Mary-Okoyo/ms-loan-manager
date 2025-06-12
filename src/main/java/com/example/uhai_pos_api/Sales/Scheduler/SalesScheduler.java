@@ -13,7 +13,8 @@ public class SalesScheduler {
 
     private final SalesService salesService;
 
-    @Scheduled(cron = "0 0 */3 * * *")
+//    @Scheduled(cron = "0 0 */3 * * *")
+    @Scheduled(fixedDelay = 20000)
     public void runPostPointsToLoyalty(){
         salesService.postPointsToLoyalty();
     }
