@@ -14,20 +14,27 @@ spring:
     allow-circular-references: true
     allow-bean-definition-overriding: true
 
-app:
-  token:
-    secret: eb59336d365c9e14c1b9b1143aa2d598ca27eda4110fb2fe746f93759b973564y
-    issuer: Ms-Consumer-Credit-Recycling_ISSUER_JWT
-    expires-minute: 20
-  user:
-    id: 1
-    token:
-      consumer-key: uhai_pos_api
-      consumer-secret: test
+#app:
+#  token:
+#    secret: eb59336d365c9e14c1b9b1143aa2d598ca27eda4110fb2fe746f93759b973564y
+#    issuer: Ms-Consumer-Credit-Recycling_ISSUER_JWT
+#    expires-minute: 20
+#  user:
+#    id: 1
+#    token:
+#      consumer-key: uhai_pos_api
+#      consumer-secret: test
 
 loyalty-url: https://uhaiposapi-production-092e.up.railway.app/
-
 post-points-url: ${loyalty-url}api/v1/loyalty/history/record
+
+application:
+  security:
+    jwt:
+      secret-key: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      expiration: 86400000
+      refresh-token:
+        expiration: 604800000
 
 
 
