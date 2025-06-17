@@ -16,10 +16,10 @@ import io.swagger.v3.oas.annotations.servers.Server;
                 contact = @Contact(
                         name = "uhai_pos",
                         email = "maryokoyo13@gmail.com\"",
-                        url = "https://villagecan-api-production.up.railway.app"
+                        url = "https://uhaiposapi-production-092e.up.railway.app"
                 ),
                 description = "OpenApi documentation for Spring Security",
-                title = "OpenApi specification - boker",
+                title = "OpenApi specification - Auma",
                 version = "1.0",
                 license = @License(
                         name = "Licence name",
@@ -28,13 +28,13 @@ import io.swagger.v3.oas.annotations.servers.Server;
                 termsOfService = "Terms of service"
         ),
         servers = {
-//                @Server(
-//                        description = "Local ENV",
-//                        url = "http://localhost:8080"
-//                ),
+                @Server(
+                        description = "Local ENV",
+                        url = "http://localhost:8080"
+                ),
                 @Server(
                         description = "PROD ENV",
-                        url = "https://villagecan-api-production.up.railway.app"
+                        url = "https://uhaiposapi-production-092e.up.railway.app"
                 )
         },
         security = {

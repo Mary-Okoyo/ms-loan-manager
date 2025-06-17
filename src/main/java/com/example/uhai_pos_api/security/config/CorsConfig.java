@@ -15,18 +15,16 @@ public class CorsConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
 
-        // Allow all origins
-
         config.setAllowedOrigins(Arrays.asList(
                 "http://localhost:3000",
-                "http://localhost:8080",// Local frontend
-                "https://villagecan-api-production.up.railway.app"// Railway domain
+                "http://localhost:8080",
+                "https://uhaiposapi-production-092e.up.railway.app"
         ));
 
-        config.addAllowedOriginPattern("*"); // Use `addAllowedOriginPattern` for wildcard support
-        config.addAllowedHeader("*");       // Allow all headers
-        config.addAllowedMethod("*");       // Allow all HTTP methods
-        config.setAllowCredentials(true);   // Allow cookies or credentials
+        config.addAllowedOriginPattern("*");
+        config.addAllowedHeader("*");
+        config.addAllowedMethod("*");
+        config.setAllowCredentials(true);
 
         // Apply the configuration to all paths
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
