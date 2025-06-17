@@ -1,4 +1,11 @@
 spring:
+ profiles:
+   active: production
+---
+spring:
+  config:
+   activate:
+     on-profile: development
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${MYSQL_USER:uhaiafri_test_last}
@@ -14,67 +21,44 @@ spring:
     allow-circular-references: true
     allow-bean-definition-overriding: true
 
-#app:
-#  token:
-#    secret: eb59336d365c9e14c1b9b1143aa2d598ca27eda4110fb2fe746f93759b973564y
-#    issuer: Ms-Consumer-Credit-Recycling_ISSUER_JWT
-#    expires-minute: 20
-#  user:
-#    id: 1
-#    token:
-#      consumer-key: uhai_pos_api
-#      consumer-secret: test
-
-loyalty-url: https://uhaiposapi-production-092e.up.railway.app/
-post-points-url: ${loyalty-url}api/v1/loyalty/history/record
+loyalty-url: ${LOYALTY_BASE_URL:https://uhaiposapi-production-092e.up.railway.app}
+post-points-url: ${POST_POINTS_URL:https://uhaiposapi-production-092e.up.railway.app/api/v1/loyalty/history/record}
 
 application:
   security:
     jwt:
-      secret-key: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-      expiration: 86400000
+      secret-key: ${JWT_SECRET_KEY:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      expiration: ${JWT_EXPIRATION:86400000}
       refresh-token:
-        expiration: 604800000
+        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
 
+---
+spring:
+  config:
+   activate:
+     on-profile: production
+  datasource:
+   driver-class-name: com.mysql.cj.jdbc.Driver
+   username: ${MYSQLUSER}
+   password: ${MYSQL_ROOT_PASSWORD}
+   url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  main:
+    allow-circular-references: true
+    allow-bean-definition-overriding: true
 
+loyalty-url: ${LOYALTY_BASE_URL}
+post-points-url: ${POST_POINTS_URL}
 
-
-#
-#spring:
-#  profiles:
-#    active: production
-#---
-#spring:
-#  config:
-#    activate:
-#      on-profile: development
-#  datasource:
-#    driver-class-name: com.mysql.cj.jdbc.Driver
-#    username: root
-#    password: developer1234
-#    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:uhai_pos_test}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
-#  jpa:
-#    hibernate:
-#      ddl-auto: update
-#    properties:
-#      hibernate:
-#        dialect: org.hibernate.dialect.MySQLDialect
-#    show-sql: false
-#---
-#
-#spring:
-#  config:
-#    activate:
-#      on-profile: production
-#  datasource:
-#    driver-class-name: com.mysql.cj.jdbc.Driver
-#    username: ${MYSQLUSER}
-#    password: ${MYSQL_ROOT_PASSWORD}
-#    url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
-#  jpa:
-#    hibernate:
-#      ddl-auto: update
-#    properties:
-#      hibernate:
-#        dialect: org.hibernate.dialect.MySQLDialect
-#    show-sql: false
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET_KEY}
+      expiration: ${JWT_EXPIRATION}
+      refresh-token:
+        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION}
