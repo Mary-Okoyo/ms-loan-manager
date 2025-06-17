@@ -18,8 +18,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SalesServiceImpl implements SalesService {
 
-    @Value("${post-points-url}")
-    String postPointsUrl;
+    @Value("${post-points-to-loyalty-url}")
+    String postPointsToLoyaltyUrl;
 
     private final SalesRepo salesRepo;
     private final WebClient webClient;
@@ -56,7 +56,7 @@ public class SalesServiceImpl implements SalesService {
         logger.info("Loyalty Summaries => " + loyaltySummaries);
 
         webClient.post()
-                .uri(postPointsUrl)
+                .uri(postPointsToLoyaltyUrl)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(loyaltySummaries)
                 .retrieve()
