@@ -1,6 +1,6 @@
 spring:
  profiles:
-   active: production
+   active: development
 ---
 spring:
   config:
@@ -11,6 +11,8 @@ spring:
     username: ${MYSQL_USER:uhaiafri_test_last}
     password: ${MYSQL_PASSWORD:d8YNn5ZTfHgrFeEm34HJ}
     url: jdbc:mysql://${MYSQL_HOST:uhai.africa}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:uhaiafri_test_last}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+    hikari:
+      max-lifetime: 1800000
   jpa:
     hibernate:
       ddl-auto: update
@@ -41,6 +43,8 @@ spring:
    username: ${MYSQLUSER}
    password: ${MYSQL_ROOT_PASSWORD}
    url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+   hikari:
+     max-lifetime: 1800000
   jpa:
     hibernate:
       ddl-auto: update

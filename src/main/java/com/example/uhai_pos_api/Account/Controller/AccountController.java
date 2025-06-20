@@ -2,11 +2,14 @@ package com.example.uhai_pos_api.Account.Controller;
 
 
 import com.example.uhai_pos_api.Account.Dto.AccountDto;
+import com.example.uhai_pos_api.Account.Entity.AccountEntity;
 import com.example.uhai_pos_api.Account.Service.AccountService;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -18,11 +21,10 @@ public class AccountController {
 
     @GetMapping(path = "/getAllAcountByTypeId",
             produces = {"application/json; charset=UTF-8"})
-    public ResponseEntity<ApiResponse> getAllAccountByTypeId(
+    public ResponseEntity<ApiResponse<List<AccountEntity>>> getAllAccountByTypeId(
             @RequestParam("id")int id
     ) {
-        final ApiResponse accountEntityList = accountService.getAllAccountByAccountTypeId(id);
-        return ResponseEntity.ok(accountEntityList);
+        return ResponseEntity.ok(accountService.getAllAccountByAccountTypeId(id));
     }
 
     @PostMapping("createOrUpdate")

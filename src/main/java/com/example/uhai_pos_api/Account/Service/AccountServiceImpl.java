@@ -24,8 +24,8 @@ public class AccountServiceImpl implements AccountService{
     private final Utils utils;
 
     @Override
-    public ApiResponse getAllAccountByAccountTypeId(Integer accountTypeId) {
-        ApiResponse apiResponse=new ApiResponse();
+    public ApiResponse<List<AccountEntity>> getAllAccountByAccountTypeId(Integer accountTypeId) {
+        ApiResponse<List<AccountEntity>> apiResponse=new ApiResponse<List<AccountEntity>>();
         List<AccountEntity> accountEntityList=accountEntityRepo.getAccountEntityByPosAccountTypeId(accountTypeId);
         apiResponse.setStatusCode("0");
         apiResponse.setMessage("Accounts fetched successfully");
@@ -34,12 +34,13 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
-    public ApiResponse createOrUpdateAccount(AccountDto accountDto) {
-        ApiResponse apiResponse = new ApiResponse();
+    public ApiResponse<AccountModel> createOrUpdateAccount(AccountDto accountDto) {
+        ApiResponse<AccountModel> apiResponse = new ApiResponse<>();
 
         if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId())){
             apiResponse.setStatusCode("1");
             apiResponse.setMessage("Account Type Id does not exist");
+            apiResponse.setData(null);
             return apiResponse;
         }
 
