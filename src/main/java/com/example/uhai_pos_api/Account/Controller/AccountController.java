@@ -34,4 +34,9 @@ public class AccountController {
         return ResponseEntity.ok(accountService.createOrUpdateAccount(accountDto));
     }
 
+    @GetMapping(path = "/getAllAccounts")
+    public ResponseEntity<ApiResponse<List<AccountEntity>>> getAllAccounts()
+    {
+        return ResponseEntity.ok(accountService.getAllAccounts());
+    }
 }

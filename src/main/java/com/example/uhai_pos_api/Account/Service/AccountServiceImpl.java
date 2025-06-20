@@ -67,4 +67,15 @@ public class AccountServiceImpl implements AccountService{
 
     }
 
+    @Override
+    public ApiResponse<List<AccountEntity>> getAllAccounts() {
+        ApiResponse<List<AccountEntity>> apiResponse=new ApiResponse<>();
+        List<AccountEntity> accountEntityList = accountEntityRepo.findAll();
+
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Accounts fetched successfully");
+        apiResponse.setData(accountEntityList);
+        return apiResponse;
+    }
+
 }

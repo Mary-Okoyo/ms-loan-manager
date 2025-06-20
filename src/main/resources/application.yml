@@ -44,7 +44,10 @@ spring:
    password: ${MYSQL_ROOT_PASSWORD}
    url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
    hikari:
-     max-lifetime: 1800000
+     max-lifetime: 50000
+     idle-timeout: 30000
+     connection-timeout: 30000
+     validation-timeout: 3000
   jpa:
     hibernate:
       ddl-auto: update

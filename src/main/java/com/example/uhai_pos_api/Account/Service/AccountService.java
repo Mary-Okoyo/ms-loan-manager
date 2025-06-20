@@ -11,4 +11,6 @@ public interface AccountService {
     ApiResponse<List<AccountEntity>> getAllAccountByAccountTypeId(Integer accountTypeId);
 
     ApiResponse<AccountModel> createOrUpdateAccount(AccountDto accountDto);
+
+    ApiResponse<List<AccountEntity>> getAllAccounts();
 }
