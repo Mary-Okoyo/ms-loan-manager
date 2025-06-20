@@ -1,6 +1,6 @@
 spring:
  profiles:
-   active: development
+   active: production
 ---
 spring:
   config:
@@ -23,7 +23,7 @@ spring:
     allow-circular-references: true
     allow-bean-definition-overriding: true
 
-post-points-to-loyalty-url: ${POST_POINTS_TO_LOYALTY_URL:https://uhaiposapi-production-092e.up.railway.app/api/v1/loyalty/history/record}
+post-points-to-loyalty-url: ${POST_POINTS_TO_LOYALTY_URL:https://uhailoyaltyapi-uat.up.railway.app/api/v1/loyalty/history/record}
 
 application:
   security:

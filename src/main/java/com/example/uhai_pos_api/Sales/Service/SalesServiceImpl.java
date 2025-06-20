@@ -30,46 +30,50 @@ public class SalesServiceImpl implements SalesService {
         logger.info("STARTING Posting points to Loyalty Service.............");
         List<LoyaltyPoints> loyaltyPointsList = salesRepo.getUnPostedLoyaltyPoints();
 
-        ArrayList<Integer> saleIdList = new ArrayList<>();
-        loyaltyPointsList.forEach(point -> saleIdList.add(point.getSaleId()));
+        if(loyaltyPointsList.isEmpty()) {
+            logger.info("ENDING No points to post to Loyalty Service.............");
+        }else {
+            ArrayList<Integer> saleIdList = new ArrayList<>();
+            loyaltyPointsList.forEach(point -> saleIdList.add(point.getSaleId()));
 
-        logger.info("SaleId List => " + saleIdList);
+            logger.info("SaleId List => " + saleIdList);
 
-        List<LoyaltySummary> loyaltySummaries = loyaltyPointsList.stream()
-                .collect(Collectors.groupingBy(
-                        LoyaltyPoints::getCustomerId,
-                        Collectors.collectingAndThen(
-                                Collectors.toList(),
-                                customerPointsList -> {
-                                    LoyaltyPoints any = customerPointsList.get(0);
-                                    double totalPoints = customerPointsList.stream()
-                                            .mapToDouble(LoyaltyPoints::getPoints)
-                                            .sum();
-                                    return new LoyaltySummary(any.getGroupId(), any.getCustomerId(), totalPoints);
-                                }
-                        )
-                ))
-                .values()
-                .stream()
-                .toList();
+            List<LoyaltySummary> loyaltySummaries = loyaltyPointsList.stream()
+                    .collect(Collectors.groupingBy(
+                            LoyaltyPoints::getCustomerId,
+                            Collectors.collectingAndThen(
+                                    Collectors.toList(),
+                                    customerPointsList -> {
+                                        LoyaltyPoints any = customerPointsList.get(0);
+                                        double totalPoints = customerPointsList.stream()
+                                                .mapToDouble(LoyaltyPoints::getPoints)
+                                                .sum();
+                                        return new LoyaltySummary(any.getGroupId(), any.getCustomerId(), totalPoints);
+                                    }
+                            )
+                    ))
+                    .values()
+                    .stream()
+                    .toList();
 
-        logger.info("Loyalty Summaries => " + loyaltySummaries);
+            logger.info("Loyalty Summaries => " + loyaltySummaries);
 
-        webClient.post()
-                .uri(postPointsToLoyaltyUrl)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(loyaltySummaries)
-                .retrieve()
-                .bodyToMono(String.class)
-                .publishOn(Schedulers.boundedElastic())
-                .doOnNext(response -> {
-                    salesRepo.updatePostedSales(saleIdList);
-                    logger.info("ENDING Posting points successfully integrated to Loyalty Service.............");
-                })
-                .doOnError(error -> {
-                    logger.info("ENDING Posting points failed integration to Loyalty Service: " + error.getMessage());
-                })
-                .subscribe();
+            webClient.post()
+                    .uri(postPointsToLoyaltyUrl)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(loyaltySummaries)
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .publishOn(Schedulers.boundedElastic())
+                    .doOnNext(response -> {
+                        salesRepo.updatePostedSales(saleIdList);
+                        logger.info("ENDING Posting points successfully integrated to Loyalty Service.............");
+                    })
+                    .doOnError(error -> {
+                        logger.info("ENDING Posting points failed integration to Loyalty Service: " + error.getMessage());
+                    })
+                    .subscribe();
+        }
 
     }
 
