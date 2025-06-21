@@ -1,14 +1,8 @@
 package com.example.uhai_pos_api.Helper;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
-@Setter
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
+@Data
 public class ApiResponse<T> {
     private String statusCode;
     private String message;
