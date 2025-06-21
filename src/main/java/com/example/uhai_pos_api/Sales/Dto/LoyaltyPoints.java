@@ -4,7 +4,7 @@ public interface LoyaltyPoints {
 
     Integer getSaleId();
     Integer getGroupId();
-    Integer getCustomerId();
+    Integer getNationalId();
     Double getPoints();
 
 }

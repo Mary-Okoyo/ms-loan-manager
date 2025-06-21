@@ -12,15 +12,15 @@ import lombok.Setter;
 @NoArgsConstructor
 public class LoyaltySummary {
     Integer groupId;
-    Integer customerId;
-    Double points;
+    Integer nationalId;
+    Double totalPoints;
 
     @Override
     public String toString() {
         return "LoyaltySummary{" +
                 "groupId=" + groupId +
-                ", customerId=" + customerId +
-                ", points=" + points +
+                ", nationalId=" + nationalId +
+                ", totalPoints=" + totalPoints +
                 '}';
     }
 }

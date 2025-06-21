@@ -40,7 +40,7 @@ public class SalesServiceImpl implements SalesService {
 
             List<LoyaltySummary> loyaltySummaries = loyaltyPointsList.stream()
                     .collect(Collectors.groupingBy(
-                            LoyaltyPoints::getCustomerId,
+                            LoyaltyPoints::getNationalId,
                             Collectors.collectingAndThen(
                                     Collectors.toList(),
                                     customerPointsList -> {
@@ -48,7 +48,7 @@ public class SalesServiceImpl implements SalesService {
                                         double totalPoints = customerPointsList.stream()
                                                 .mapToDouble(LoyaltyPoints::getPoints)
                                                 .sum();
-                                        return new LoyaltySummary(any.getGroupId(), any.getCustomerId(), totalPoints);
+                                        return new LoyaltySummary(any.getGroupId(), any.getNationalId(), totalPoints);
                                     }
                             )
                     ))

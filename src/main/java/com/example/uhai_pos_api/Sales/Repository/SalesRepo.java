@@ -31,7 +31,7 @@ public interface SalesRepo extends JpaRepository<SalesEntity, Integer> {
     @Query("""
             SELECT
                 se.id as saleId,
-                se.customerId AS customerId,
+                ce.location AS nationalId,
                 se.posAccountId AS groupId,
                 (pe.price * pse.quantity) - (pe.cost * pse.quantity) AS points
             FROM SalesEntity se
