@@ -5,6 +5,7 @@ import com.example.uhai_pos_api.Customer.Dto.StudentDto;
 import com.example.uhai_pos_api.Customer.Dto.VillagerDto;
 import com.example.uhai_pos_api.Customer.Entity.CustomerEntity;
 import com.example.uhai_pos_api.Customer.Model.CustomerModel;
+import com.example.uhai_pos_api.HouseholdChild.Repository.HouseholdChildRepo;
 import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
@@ -20,6 +21,9 @@ import java.util.Optional;
 public class CustomerServiceImpl implements CustomerService {
     @Autowired
     private CustomerRepo customerRepo;
+
+    @Autowired
+    private HouseholdChildRepo householdChildRepo;
 
     @Autowired
     private Utils utils;
@@ -43,7 +47,8 @@ public class CustomerServiceImpl implements CustomerService {
                 return apiResponse;
             }
 
-            if (!isUpdate || !dto.getNationalId().equals(entity.getLocation())) {
+//            if (!isUpdate || !dto.getNationalId().equals(entity.getLocation())
+            if (!isUpdate) {
                 if (customerRepo.existsByLocation(dto.getNationalId())) {
                     apiResponse.setStatusCode("1");
                     apiResponse.setMessage("National ID already exists");
@@ -51,13 +56,21 @@ public class CustomerServiceImpl implements CustomerService {
                 }
             }
 
-            if (!isUpdate || !dto.getEmail().equals(entity.getEmail())) {
+//            if (!isUpdate || !dto.getEmail().equals(entity.getEmail())) {
+            if (!isUpdate) {
                 if (customerRepo.existsByEmail(dto.getEmail())) {
                     apiResponse.setStatusCode("1");
                     apiResponse.setMessage("Email already exists");
                     return apiResponse;
                 }
             }
+
+//            if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId())){
+//                apiResponse.setStatusCode("1");
+//                apiResponse.setMessage("Account Type Id does not exist");
+//                apiResponse.setData(null);
+//                return apiResponse;
+//            }
 
             if(dto instanceof StudentDto studentDto) {
                 // Check uniqueness only when creating or changing values
@@ -125,6 +138,7 @@ public class CustomerServiceImpl implements CustomerService {
             }
 
             CustomerEntity savedEntity = customerRepo.save(entity);
+
             CustomerModel customerModel= utils.entityToModelMapper(savedEntity);
 
             System.out.println("Create/Update customer response: " + utils.toJson(savedEntity));
@@ -201,7 +215,7 @@ public class CustomerServiceImpl implements CustomerService {
          }
      }catch (Exception e){
          apiResponse.setStatusCode("1");
-         apiResponse.setMessage("error occured "+e.getMessage());
+         apiResponse.setMessage("error occurred "+e.getMessage());
          apiResponse.setData(e.getMessage());
      }
        return apiResponse;
@@ -211,7 +225,7 @@ public class CustomerServiceImpl implements CustomerService {
     public ApiResponse searchCustomer(String nationalId, String memberNo) {
         ApiResponse apiResponse = new ApiResponse();
         try {
-            Optional<CustomerEntity> customerOpt = customerRepo.getCustomerEntitiesByLocationOrMemberNo(nationalId, memberNo);
+            Optional<CustomerEntity> customerOpt = customerRepo.getCustomerEntityByLocationOrMemberNo(nationalId, memberNo);
             if ((nationalId == null || nationalId.isEmpty()) && (memberNo == null || memberNo.isEmpty())) {
                 apiResponse.setStatusCode("1");
                 apiResponse.setMessage("search parameter cannot be empty");

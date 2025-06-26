@@ -8,7 +8,6 @@ import com.example.uhai_pos_api.AccountType.Repository.PosAccountTypeRepo;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

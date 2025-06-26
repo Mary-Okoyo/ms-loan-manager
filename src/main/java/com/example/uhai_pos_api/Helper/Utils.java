@@ -2,21 +2,26 @@ package com.example.uhai_pos_api.Helper;
 
 import com.example.uhai_pos_api.Account.Entity.AccountEntity;
 import com.example.uhai_pos_api.Account.Model.AccountModel;
+import com.example.uhai_pos_api.HouseholdChild.Dto.HouseholdChildDto;
+import com.example.uhai_pos_api.HouseholdChild.Entity.HouseholdChildEntity;
 import com.example.uhai_pos_api.Customer.Entity.CustomerEntity;
 import com.example.uhai_pos_api.Customer.Model.CustomerModel;
+import com.example.uhai_pos_api.HouseholdChild.Model.HouseholdChildModel;
+import com.example.uhai_pos_api.HouseholdChild.Repository.HouseholdChildRepo;
 import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
+@RequiredArgsConstructor
 public class Utils {
 
-   private final  CustomerRepo customerRepo;
-
-    public Utils(CustomerRepo customerRepo) {
-        this.customerRepo = customerRepo;
-    }
+    private final CustomerRepo customerRepo;
+    private final HouseholdChildRepo householdChildRepo;
 
     public String generateNextMemberNo(Integer posAccntId) {
 
@@ -79,6 +84,17 @@ public class Utils {
             customerModel.setVillageHealthPromoterName(entity.getVillageHealthPromoterName());
             customerModel.setVillageHealthPromoterMobileNumber(entity.getVillageHealthPromoterMobileNumber());
             customerModel.setPreferredSubLocationHospital(entity.getPreferredSubLocationHospital());
+            
+            if(customerModel.getCustomerType().equals("villager")){
+                List<HouseholdChildEntity> childEntities = householdChildRepo.findByCustomerEntity(entity);
+                List<HouseholdChildModel> children = new ArrayList<>();
+                
+                for(HouseholdChildEntity childEntity: childEntities){
+                    children.add(entityToModelMapper(childEntity));
+                }
+                
+                customerModel.setHouseholdChildren(children);
+            }
 
         } catch (Exception e) {
            System.out.println("Error on Customer entityToModelMapper " + e.getMessage());
@@ -99,6 +115,21 @@ public class Utils {
 
         } catch (Exception e) {
             System.out.println("Error on Account entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+    public HouseholdChildModel entityToModelMapper(HouseholdChildEntity entity) {
+        HouseholdChildModel model = new HouseholdChildModel();
+        try {
+            model.setId(entity.getId());
+            model.setDob(entity.getDob());
+            model.setFullName(entity.getFullName());
+            model.setGrade(entity.getGrade());
+            model.setParentNationalId(entity.getCustomerEntity().getLocation());
+
+        } catch (Exception e) {
+            System.out.println("Error on Household Child entityToModelMapper " + e.getMessage());
         }
         return model;
     }

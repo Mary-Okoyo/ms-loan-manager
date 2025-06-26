@@ -1,8 +1,9 @@
 package com.example.uhai_pos_api.Sales.Service;
 
 
+import com.example.uhai_pos_api.Sales.Dto.LoyaltyEntries;
+import com.example.uhai_pos_api.Sales.Dto.LoyaltyIntPoints;
 import com.example.uhai_pos_api.Sales.Dto.LoyaltyPoints;
-import com.example.uhai_pos_api.Sales.Dto.LoyaltySummary;
 import com.example.uhai_pos_api.Sales.Repository.SalesRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,27 +29,35 @@ public class SalesServiceImpl implements SalesService {
 
     public void postPointsToLoyalty() {
         logger.info("STARTING Posting points to Loyalty Service.............");
-        List<LoyaltyPoints> loyaltyPointsList = salesRepo.getUnPostedLoyaltyPoints();
+        List<LoyaltyIntPoints> loyaltyIntPointsList = salesRepo.getUnPostedLoyaltyPoints();
 
-        if(loyaltyPointsList.isEmpty()) {
+        if(loyaltyIntPointsList.isEmpty()) {
             logger.info("ENDING No points to post to Loyalty Service.............");
         }else {
             ArrayList<Integer> saleIdList = new ArrayList<>();
-            loyaltyPointsList.forEach(point -> saleIdList.add(point.getSaleId()));
+            loyaltyIntPointsList.forEach(point -> saleIdList.add(point.getSaleId()));
 
             logger.info("SaleId List => " + saleIdList);
 
-            List<LoyaltySummary> loyaltySummaries = loyaltyPointsList.stream()
+            List<LoyaltyPoints> loyaltyPoints = loyaltyIntPointsList.stream()
                     .collect(Collectors.groupingBy(
-                            LoyaltyPoints::getNationalId,
+                            LoyaltyIntPoints::getNationalId,
                             Collectors.collectingAndThen(
                                     Collectors.toList(),
                                     customerPointsList -> {
-                                        LoyaltyPoints any = customerPointsList.get(0);
+                                        LoyaltyIntPoints rec = customerPointsList.get(0);
+
                                         double totalPoints = customerPointsList.stream()
-                                                .mapToDouble(LoyaltyPoints::getPoints)
+                                                .mapToDouble(LoyaltyIntPoints::getPoints)
                                                 .sum();
-                                        return new LoyaltySummary(any.getGroupId(), any.getNationalId(), totalPoints);
+
+                                        return LoyaltyPoints.builder()
+                                                .loyaltyType("individual")
+                                                .nationalId(rec.getNationalId())
+                                                .groupId(rec.getGroupId())
+                                                .totalPoints(totalPoints)
+                                                .description("Loyalty points")
+                                                .build();
                                     }
                             )
                     ))
@@ -56,12 +65,20 @@ public class SalesServiceImpl implements SalesService {
                     .stream()
                     .toList();
 
-            logger.info("Loyalty Summaries => " + loyaltySummaries);
+            logger.info("Loyalty Points => " + loyaltyPoints);
+
+            LoyaltyEntries loyaltyEntries = new LoyaltyEntries(loyaltyPoints);
 
             webClient.post()
                     .uri(postPointsToLoyaltyUrl)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(loyaltySummaries)
+                    .headers(httpHeaders -> {
+                        httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+                        httpHeaders.add("x-messageId","AAASSSSKKKKK");
+                        httpHeaders.add("x-correlation-conversationid", String.valueOf(UUID.randomUUID()));
+                        httpHeaders.add("source-system","mobile-app");
+                        httpHeaders.add("target-system", "uhai-loyalty-service");
+                    })
+                    .bodyValue(loyaltyPoints)
                     .retrieve()
                     .bodyToMono(String.class)
                     .publishOn(Schedulers.boundedElastic())

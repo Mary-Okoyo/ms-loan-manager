@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins = "*")
 @RequestMapping("/pos/accountType")
 public class PosAccountTypeController {
+
     @Autowired
     private PosAccountTypeService posAccountTypeService;
 
@@ -20,4 +21,5 @@ public class PosAccountTypeController {
         final ApiResponse posAccountTypeEntityList = posAccountTypeService.getAllAccountTypes();
         return ResponseEntity.ok(posAccountTypeEntityList);
     }
+
 }
