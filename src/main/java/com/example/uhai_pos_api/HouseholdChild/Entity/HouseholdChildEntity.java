@@ -10,7 +10,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "household_children")
+@Table(name = "pos_household_children")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
