@@ -8,8 +8,8 @@ spring:
      on-profile: development
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${MYSQL_USER:uhaiafri_test_last}
-    password: ${MYSQL_PASSWORD:d8YNn5ZTfHgrFeEm34HJ}
+    username: ${MYSQL_USER:uhaiafri_pos_api}
+    password: ${MYSQL_PASSWORD:PAunr5anBYL2kHTHxe2E}
     url: jdbc:mysql://${MYSQL_HOST:uhai.africa}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:uhaiafri_test_last}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
     hikari:
       max-lifetime: 1800000

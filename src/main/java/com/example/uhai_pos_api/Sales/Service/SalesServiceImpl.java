@@ -69,6 +69,8 @@ public class SalesServiceImpl implements SalesService {
 
             LoyaltyEntries loyaltyEntries = new LoyaltyEntries(loyaltyPoints);
 
+            logger.info("Loyalty Entries => " + loyaltyEntries);
+
             webClient.post()
                     .uri(postPointsToLoyaltyUrl)
                     .headers(httpHeaders -> {
@@ -78,7 +80,7 @@ public class SalesServiceImpl implements SalesService {
                         httpHeaders.add("source-system","mobile-app");
                         httpHeaders.add("target-system", "uhai-loyalty-service");
                     })
-                    .bodyValue(loyaltyPoints)
+                    .bodyValue(loyaltyEntries)
                     .retrieve()
                     .bodyToMono(String.class)
                     .publishOn(Schedulers.boundedElastic())
