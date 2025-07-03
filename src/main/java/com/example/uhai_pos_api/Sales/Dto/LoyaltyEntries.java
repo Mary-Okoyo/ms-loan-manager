@@ -12,4 +12,11 @@ import java.util.List;
 @NoArgsConstructor
 public class LoyaltyEntries {
     private List<LoyaltyPoints> entries;
+
+    @Override
+    public String toString() {
+        return "LoyaltyEntries{" +
+                "entries=" + entries +
+                '}';
+    }
 }

@@ -5,11 +5,16 @@ import com.example.uhai_pos_api.Sales.Dto.LoyaltyEntries;
 import com.example.uhai_pos_api.Sales.Dto.LoyaltyIntPoints;
 import com.example.uhai_pos_api.Sales.Dto.LoyaltyPoints;
 import com.example.uhai_pos_api.Sales.Repository.SalesRepo;
+import com.example.uhai_pos_api.common.dto.LoyaltyApiResponse;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jdk.jshell.spi.ExecutionControl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import java.util.*;
 import java.util.logging.Logger;
@@ -24,6 +29,7 @@ public class SalesServiceImpl implements SalesService {
 
     private final SalesRepo salesRepo;
     private final WebClient webClient;
+    private final ObjectMapper objectMapper;
 
     Logger logger = Logger.getLogger(SalesServiceImpl.class.getName());
 
@@ -75,23 +81,36 @@ public class SalesServiceImpl implements SalesService {
                     .uri(postPointsToLoyaltyUrl)
                     .headers(httpHeaders -> {
                         httpHeaders.setContentType(MediaType.APPLICATION_JSON);
-                        httpHeaders.add("x-messageId","AAASSSSKKKKK");
+                        httpHeaders.add("x-messageId", "AAASSSSKKKKK");
                         httpHeaders.add("x-correlation-conversationid", String.valueOf(UUID.randomUUID()));
-                        httpHeaders.add("source-system","mobile-app");
+                        httpHeaders.add("source-system", "mobile-app");
                         httpHeaders.add("target-system", "uhai-loyalty-service");
                     })
                     .bodyValue(loyaltyEntries)
-                    .retrieve()
-                    .bodyToMono(String.class)
-                    .publishOn(Schedulers.boundedElastic())
+                    .exchangeToMono(res -> res.bodyToMono(String.class))
                     .doOnNext(response -> {
-                        salesRepo.updatePostedSales(saleIdList);
-                        logger.info("ENDING Posting points successfully integrated to Loyalty Service.............");
+                        logger.info("Post-Loyalty-Points Response: " + response);
+                    })
+                    .flatMap(response -> {
+                        try {
+                            LoyaltyApiResponse apiResponse = objectMapper.readValue(response, LoyaltyApiResponse.class);
+                            if (apiResponse.getCode() == 200) {
+                                salesRepo.updatePostedSales(saleIdList);
+                                logger.info("ENDING Posting points successfully integrated to Loyalty Service.");
+                            }
+                            else {
+                                logger.info("ENDING Posting points failed. Status Code =>" + apiResponse.getCode() + " Error Message => " + apiResponse.getMessage());
+                            }
+                            return Mono.just(apiResponse);
+                        } catch(JsonProcessingException jpe){
+                            return Mono.error(new Exception("Error Deserializing Post-Loyalty-Points Response: " + jpe.getMessage()));
+                        }
                     })
                     .doOnError(error -> {
-                        logger.info("ENDING Posting points failed integration to Loyalty Service: " + error.getMessage());
+                        logger.info("ENDING Error while calling Loyalty Service: " + error.getMessage());
                     })
                     .subscribe();
+
         }
 
     }
