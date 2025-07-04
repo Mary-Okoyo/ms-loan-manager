@@ -8,7 +8,6 @@ import com.example.uhai_pos_api.AccountType.Repository.PosAccountTypeRepo;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,15 +16,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService{
 
-    private AccountEntityRepo accountEntityRepo;
+    private final AccountEntityRepo accountEntityRepo;
 
-    private PosAccountTypeRepo posAccountTypeRepo;
+    private final PosAccountTypeRepo posAccountTypeRepo;
 
-    private Utils utils;
+    private final Utils utils;
 
     @Override
-    public ApiResponse getAllAccountByAccountTypeId(long accountTypeId) {
-        ApiResponse apiResponse=new ApiResponse();
+    public ApiResponse<List<AccountEntity>> getAllAccountByAccountTypeId(Integer accountTypeId) {
+        ApiResponse<List<AccountEntity>> apiResponse=new ApiResponse<>();
         List<AccountEntity> accountEntityList=accountEntityRepo.getAccountEntityByPosAccountTypeId(accountTypeId);
         apiResponse.setStatusCode("0");
         apiResponse.setMessage("Accounts fetched successfully");
@@ -34,23 +33,23 @@ public class AccountServiceImpl implements AccountService{
     }
 
     @Override
-    public ApiResponse createAccount(AccountDto accountDto) {
-        ApiResponse apiResponse=new ApiResponse();
-
-        if(accountEntityRepo.existsByAccountId(accountDto.getAccountId())){
-            apiResponse.setStatusCode("1");
-            apiResponse.setMessage("Account already exists");
-            return apiResponse;
-        }
+    public ApiResponse<AccountModel> createOrUpdateAccount(AccountDto accountDto) {
+        ApiResponse<AccountModel> apiResponse = new ApiResponse<>();
 
         if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId())){
             apiResponse.setStatusCode("1");
             apiResponse.setMessage("Account Type Id does not exist");
+            apiResponse.setData(null);
             return apiResponse;
         }
 
-        AccountEntity accountEntity = new AccountEntity();
-        accountEntity.setAccountId(accountDto.getAccountId());
+        boolean exists = accountEntityRepo.existsByAccountId(accountDto.getAccountId());
+
+        AccountEntity accountEntity = exists ? accountEntityRepo.findByAccountId(accountDto.getAccountId()) : new AccountEntity();
+
+        if(!exists)
+            accountEntity.setAccountId(accountDto.getAccountId());
+
         accountEntity.setAccountName(accountDto.getAccountName());
         accountEntity.setAccountEmail(accountDto.getAccountEmail());
         accountEntity.setAccountPhoneNo(accountDto.getAccountPhoneNo());
@@ -61,8 +60,21 @@ public class AccountServiceImpl implements AccountService{
         AccountModel accountModel = utils.entityToModelMapper(savedEntity);
 
         apiResponse.setStatusCode("0");
-        apiResponse.setMessage("Account created successfully");
+        apiResponse.setMessage(exists ? "Account updated successfully" : "Account created successfully");
         apiResponse.setData(accountModel);
         return apiResponse;
+
     }
+
+    @Override
+    public ApiResponse<List<AccountEntity>> getAllAccounts() {
+        ApiResponse<List<AccountEntity>> apiResponse=new ApiResponse<>();
+        List<AccountEntity> accountEntityList = accountEntityRepo.findAll();
+
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Accounts fetched successfully");
+        apiResponse.setData(accountEntityList);
+        return apiResponse;
+    }
+
 }
