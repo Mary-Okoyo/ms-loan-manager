@@ -1,9 +1,9 @@
 package com.example.uhai_pos_api.Account.Controller;
 
+
 import com.example.uhai_pos_api.Account.Dto.AccountDto;
 import com.example.uhai_pos_api.Account.Entity.AccountEntity;
 import com.example.uhai_pos_api.Account.Service.AccountService;
-import com.example.uhai_pos_api.AccountType.Entity.PosAccountTypeEntity;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,18 +20,22 @@ public class AccountController {
 
     @GetMapping(path = "/getAllAcountByTypeId",
             produces = {"application/json; charset=UTF-8"})
-    public ResponseEntity<ApiResponse> getAllAcountByTypeId(
+    public ResponseEntity<ApiResponse<List<AccountEntity>>> getAllAccountByTypeId(
             @RequestParam("id")int id
     ) {
-        final ApiResponse accountEntityList = accountService.getAllAccountByAccountTypeId(id);
-        return ResponseEntity.ok(accountEntityList);
+        return ResponseEntity.ok(accountService.getAllAccountByAccountTypeId(id));
     }
 
-    @PostMapping("create")
-    public ResponseEntity<ApiResponse> createAccount(
+    @PostMapping("createOrUpdate")
+    public ResponseEntity<ApiResponse> createOrUpdateAccount(
             @RequestBody AccountDto accountDto
     ) {
-        return ResponseEntity.ok(accountService.createAccount(accountDto));
+        return ResponseEntity.ok(accountService.createOrUpdateAccount(accountDto));
     }
 
+    @GetMapping(path = "/getAllAccounts")
+    public ResponseEntity<ApiResponse<List<AccountEntity>>> getAllAccounts()
+    {
+        return ResponseEntity.ok(accountService.getAllAccounts());
+    }
 }

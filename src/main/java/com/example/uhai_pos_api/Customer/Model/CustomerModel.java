@@ -1,12 +1,13 @@
 package com.example.uhai_pos_api.Customer.Model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
+import com.example.uhai_pos_api.HouseholdChild.Model.HouseholdChildModel;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.List;
 
 @Setter
 @Getter
-@JsonInclude(JsonInclude.Include.NON_EMPTY)
+//@JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class CustomerModel {
 
     private String customerType;
@@ -43,5 +44,6 @@ public class CustomerModel {
     private String preferredSubLocationHospital;
     private Integer isActive;
     private String memberNo;
+    private List<HouseholdChildModel> householdChildren;
 
 }

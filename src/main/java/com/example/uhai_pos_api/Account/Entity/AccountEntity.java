@@ -10,6 +10,7 @@ import lombok.Data;
 @Entity
 @Table(name = "pos_account")
 public class AccountEntity {
+
     @Id
     @Column(name = "ACCNT_ID")
     private Integer accountId;

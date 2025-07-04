@@ -1,7 +1,7 @@
 package com.example.uhai_pos_api.Customer.Controller;
 
+
 import com.example.uhai_pos_api.Customer.Dto.CustomerDto;
-import com.example.uhai_pos_api.Customer.Dto.StudentDto;
 import com.example.uhai_pos_api.Customer.Service.CustomerService;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins = "*")
 @RequestMapping("/pos/customer")
 public class CustomerController {
+
     @Autowired
     private CustomerService customerService;
 
