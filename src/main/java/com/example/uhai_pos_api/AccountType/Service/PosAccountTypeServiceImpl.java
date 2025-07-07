@@ -17,7 +17,7 @@ public class PosAccountTypeServiceImpl implements PosAccountTypeService{
         ApiResponse apiResponse = new ApiResponse();
         List<PosAccountTypeEntity> posAccountTypeEntity=posAccountTypeRepo.findAll();
         apiResponse.setStatusCode("0");
-        apiResponse.setMessage("account types fetched successfully");
+        apiResponse.setMessage("Pos account types fetched successfully");
         apiResponse.setData(posAccountTypeEntity);
         return apiResponse;
     }

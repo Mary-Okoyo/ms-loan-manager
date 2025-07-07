@@ -9,12 +9,11 @@ import com.example.uhai_pos_api.HouseholdChild.Dto.HouseholdChildDto;
 import com.example.uhai_pos_api.HouseholdChild.Entity.HouseholdChildEntity;
 import com.example.uhai_pos_api.HouseholdChild.Model.HouseholdChildModel;
 import com.example.uhai_pos_api.HouseholdChild.Repository.HouseholdChildRepo;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
+
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -34,27 +33,18 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
 
          for (HouseholdChildDto childDto: children) {
 
-             try {
-                 Optional<CustomerEntity> customerOpt = customerRepo.getCustomerEntityByLocation(childDto.getParentNationalId());
-                 if (customerOpt.isEmpty()) {
-                     apiResponse.setStatusCode("1");
-                     apiResponse.setMessage("Customer not found");
-                     apiResponse.setData(null);
-                 }else {
-                     CustomerEntity customer = customerOpt.get();
-                     HouseholdChildEntity child = new HouseholdChildEntity();
 
-                     createOrUpdateChild(childDto, customer, child);
+                 Optional<CustomerEntity> customerOpt = Optional.ofNullable(customerRepo.getCustomerEntityByLocation(childDto.getParentNationalId())
+                         .orElseThrow(() -> new EntityNotFoundException("Customer not found")));
 
-                     models.add(utils.entityToModelMapper(child));
+                 CustomerEntity customer = customerOpt.get();
+                 HouseholdChildEntity child = new HouseholdChildEntity();
 
-                     saved++;
-                 }
-             } catch (Exception e) {
-                 apiResponse.setStatusCode("1");
-                 apiResponse.setMessage("Error when fetching customer " + e.getMessage());
-                 apiResponse.setData(e);
-             }
+                 createOrUpdateChild(childDto, customer, child);
+
+                 models.add(utils.entityToModelMapper(child));
+
+                 saved++;
 
          }
 
@@ -71,18 +61,12 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
     public ApiResponse updateChild(Long id, HouseholdChildDto childDto) {
         ApiResponse apiResponse = new ApiResponse();
 
-        Optional<HouseholdChildEntity> childOpt = householdChildRepo.findById(id);
-        if (childOpt.isEmpty()) {
-            apiResponse.setStatusCode("1");
-            apiResponse.setMessage("Household child not found");
-            apiResponse.setData(null);
-        }else {
-            Optional<CustomerEntity> customerOpt = customerRepo.getCustomerEntityByLocation(childDto.getParentNationalId());
-            if (customerOpt.isEmpty()) {
-                apiResponse.setStatusCode("1");
-                apiResponse.setMessage("Customer not found");
-                apiResponse.setData(null);
-            }else {
+        Optional<HouseholdChildEntity> childOpt = Optional.ofNullable(householdChildRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Household child not found")));
+
+            Optional<CustomerEntity> customerOpt = Optional.ofNullable(customerRepo.getCustomerEntityByLocation(childDto.getParentNationalId())
+                    .orElseThrow(() -> new NoSuchElementException("Customer not found")));
+
                 CustomerEntity customer = customerOpt.get();
                 HouseholdChildEntity child = childOpt.get();
 
@@ -91,9 +75,7 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
                 apiResponse.setStatusCode("1");
                 apiResponse.setMessage("Household child updated successfully");
                 apiResponse.setData(utils.entityToModelMapper(child));
-            }
 
-        }
 
         return apiResponse;
     }
@@ -101,7 +83,7 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
     @Override
     public ApiResponse deleteChildren(Collection<Long> ids) {
         ApiResponse apiResponse = new ApiResponse();
-        try {
+
             List<Long> existingIds = householdChildRepo.findByIdIn(ids).stream().map(HouseholdChildEntity::getId).toList();
 
             List<Long> missingIds = ids.stream()
@@ -119,17 +101,10 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
                 apiResponse.setStatusCode("0");
                 apiResponse.setMessage("Some children were deleted, but these IDs were not found: " + missingIds);
             } else {
-                apiResponse.setStatusCode("1");
-                apiResponse.setMessage("None of the provided IDs exist.");
+                throw new NoSuchElementException("None of the provided IDs exist.");
             }
 
             apiResponse.setData(null);
-
-        } catch (Exception e) {
-            apiResponse.setStatusCode("1");
-            apiResponse.setMessage("Error occurred: " + e.getMessage());
-            apiResponse.setData(e.getMessage());
-        }
 
         return apiResponse;
     }

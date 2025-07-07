@@ -1,39 +1,37 @@
 package com.example.uhai_pos_api.Customer.Service;
 
+import com.example.uhai_pos_api.AccountType.Repository.PosAccountTypeRepo;
 import com.example.uhai_pos_api.Customer.Dto.CustomerDto;
 import com.example.uhai_pos_api.Customer.Dto.StudentDto;
 import com.example.uhai_pos_api.Customer.Dto.VillagerDto;
 import com.example.uhai_pos_api.Customer.Entity.CustomerEntity;
 import com.example.uhai_pos_api.Customer.Model.CustomerModel;
-import com.example.uhai_pos_api.HouseholdChild.Repository.HouseholdChildRepo;
 import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class CustomerServiceImpl implements CustomerService {
-    @Autowired
-    private CustomerRepo customerRepo;
 
-    @Autowired
-    private HouseholdChildRepo householdChildRepo;
-
-    @Autowired
-    private Utils utils;
+    private final CustomerRepo customerRepo;
+    private final PosAccountTypeRepo posAccountTypeRepo;
+    private final Utils utils;
 
     @Override
     public ApiResponse createOrUpdateCustomer(CustomerDto dto) {
         System.out.println("Create/Update customer request: " + utils.toJson(dto));
         ApiResponse apiResponse = new ApiResponse();
 
-        try {
             boolean isUpdate = dto.getId() != null;
 
             CustomerEntity entity = isUpdate
@@ -41,45 +39,34 @@ public class CustomerServiceImpl implements CustomerService {
                     : new CustomerEntity();
 
             if (isUpdate && entity == null) {
-                apiResponse.setStatusCode("1");
-                apiResponse.setMessage("Customer not found for update");
-                apiResponse.setData(null);
-                return apiResponse;
+                throw new EntityNotFoundException("Customer not found for update");
             }
 
-//            if (!isUpdate || !dto.getNationalId().equals(entity.getLocation())
-            if (!isUpdate) {
-                if (customerRepo.existsByLocation(dto.getNationalId())) {
-                    apiResponse.setStatusCode("1");
-                    apiResponse.setMessage("National ID already exists");
-                    return apiResponse;
-                }
+            if (
+                    (!isUpdate && customerRepo.existsByLocation(dto.getNationalId())) ||
+                        (isUpdate && customerRepo.existsByLocationAndIdNot(dto.getNationalId(), dto.getId()))
+            ) {
+              throw new DataIntegrityViolationException("National ID already exists");
             }
 
-//            if (!isUpdate || !dto.getEmail().equals(entity.getEmail())) {
-            if (!isUpdate) {
-                if (customerRepo.existsByEmail(dto.getEmail())) {
-                    apiResponse.setStatusCode("1");
-                    apiResponse.setMessage("Email already exists");
-                    return apiResponse;
-                }
+            if (
+                    (!isUpdate && customerRepo.existsByEmail(dto.getEmail())) ||
+                         (isUpdate && customerRepo.existsByEmailAndIdNot(dto.getEmail(), dto.getId()))
+            ) {
+                    throw new DataIntegrityViolationException("Email already exists");
             }
 
-//            if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId())){
-//                apiResponse.setStatusCode("1");
-//                apiResponse.setMessage("Account Type Id does not exist");
-//                apiResponse.setData(null);
-//                return apiResponse;
-//            }
+            if(!posAccountTypeRepo.existsById(dto.getPosAccntId())){
+                throw new EntityNotFoundException("Account Type Id does not exist");
+            }
 
             if(dto instanceof StudentDto studentDto) {
-                // Check uniqueness only when creating or changing values
-                if (!isUpdate || !studentDto.getStudentId().equals(entity.getCountry())) {
-                    if (customerRepo.existsByCountry(studentDto.getStudentId())) {
-                        apiResponse.setStatusCode("1");
-                        apiResponse.setMessage("Student ID already exists");
-                        return apiResponse;
-                    }
+
+                if (
+                        (!isUpdate && customerRepo.existsByStudentId(studentDto.getStudentId())) ||
+                                (isUpdate && customerRepo.existsByStudentIdAndIdNot(studentDto.getStudentId(), dto.getId()))
+                ) {
+                    throw new DataIntegrityViolationException("Student Id already exists");
                 }
 
                 entity.setStudentId(studentDto.getStudentId());
@@ -88,10 +75,15 @@ public class CustomerServiceImpl implements CustomerService {
                 entity.setCampus(studentDto.getCampus());
                 entity.setYearOfStudy(studentDto.getYearOfStudy());
                 entity.setProgramme(studentDto.getProgramme());
-
-                entity.setCustomerType("student");
             }
             else if(dto instanceof VillagerDto villagerDto){
+                if (
+                        (!isUpdate && customerRepo.existsByKraPin(villagerDto.getKraPin())) ||
+                                (isUpdate && customerRepo.existsByKraPinAndIdNot(villagerDto.getKraPin(), dto.getId()))
+                ) {
+                    throw new DataIntegrityViolationException("Kra Pin already exists");
+                }
+
                 entity.setKraPin(villagerDto.getKraPin());
                 entity.setVillageElderName(villagerDto.getVillageElderName());
                 entity.setVillageElderMobileNumber(villagerDto.getVillageElderMobileNumber());
@@ -100,17 +92,10 @@ public class CustomerServiceImpl implements CustomerService {
                 entity.setVillageHealthPromoterName(villagerDto.getVillageHealthPromoterName());
                 entity.setVillageHealthPromoterMobileNumber(villagerDto.getVillageHealthPromoterMobileNumber());
                 entity.setPreferredSubLocationHospital(villagerDto.getPreferredSubLocationHospital());
-
-                entity.setCustomerType("villager");
-            }
-            else{
-                System.out.println("Wrong customer type");
-                apiResponse.setStatusCode("1");
-                apiResponse.setMessage("Customer Type must be either student or villager");
-                apiResponse.setData(null);
             }
 
             // Populate general customer fields
+            entity.setCustomerType(dto.getCustomerType());
             entity.setName(dto.getFullName());
             entity.setEmail(dto.getEmail());
             entity.setPhoneNumber(dto.getPrimaryPhone());
@@ -141,17 +126,9 @@ public class CustomerServiceImpl implements CustomerService {
 
             CustomerModel customerModel= utils.entityToModelMapper(savedEntity);
 
-            System.out.println("Create/Update customer response: " + utils.toJson(savedEntity));
-
             apiResponse.setStatusCode("0");
             apiResponse.setMessage(isUpdate ? "Customer updated successfully" : "Customer created successfully");
             apiResponse.setData(customerModel);
-        } catch (Exception e) {
-            System.out.println("Create/Update customer error: " + e.getMessage());
-            apiResponse.setStatusCode("1");
-            apiResponse.setMessage("Error: " + e.getMessage());
-            apiResponse.setData(null);
-        }
 
         return apiResponse;
     }
@@ -160,24 +137,16 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public ApiResponse getCustomerById(long id) {
         ApiResponse apiResponse = new ApiResponse();
-      try {
-          Optional<CustomerEntity> customerEntity = customerRepo.findById(id);
+
+          Optional<CustomerEntity> customerEntity = Optional.ofNullable(customerRepo.findById(id)
+                  .orElseThrow(() -> new NoSuchElementException("Customer not found")));
+
           CustomerEntity entity=customerEntity.get();
-          if (customerEntity.isEmpty()){
-              apiResponse.setStatusCode("1");
-              apiResponse.setMessage("customer not found");
-              apiResponse.setData(null);
-          }else {
-              CustomerModel customerModel= utils.entityToModelMapper(entity);
-              apiResponse.setStatusCode("0");
-              apiResponse.setMessage("customer fetched successfully");
-              apiResponse.setData(customerModel);
-          }
-      }catch (Exception e){
-          apiResponse.setStatusCode("1");
-          apiResponse.setMessage("error fetching customer" + e.getMessage());
-          apiResponse.setData(null);
-      }
+
+          CustomerModel customerModel= utils.entityToModelMapper(entity);
+          apiResponse.setStatusCode("0");
+          apiResponse.setMessage("customer fetched successfully");
+          apiResponse.setData(customerModel);
 
         return apiResponse;
     }
@@ -185,67 +154,51 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public ApiResponse getCustomerByPosAccntId(int posAccntId) {
         ApiResponse apiResponse = new ApiResponse();
+
         List<CustomerEntity> customerEntityList = customerRepo.findCustomerEntitiesByPosAccntId(posAccntId);
         List<CustomerModel> customerModelList = new ArrayList<>();
+
         for (CustomerEntity entity : customerEntityList) {
             CustomerModel customerModel= utils.entityToModelMapper(entity);
             customerModelList.add(customerModel);
         }
-        System.out.println("customerEntityList " + utils.toJson(customerModelList));
+
         apiResponse.setStatusCode("0");
         apiResponse.setMessage("customer fetched successfully by posAccountId");
         apiResponse.setData(customerModelList);
+
         return apiResponse;
     }
 
     @Override
     public ApiResponse deleteCustomerById(long id) {
-        ApiResponse apiResponse = new ApiResponse();
-     try{
-         CustomerEntity customerEntity=customerRepo.findById(id).get();
-         if (customerEntity==null){
-             apiResponse.setStatusCode("1");
-             apiResponse.setMessage("Customer not found");
-             apiResponse.setData(null);
-         }else {
-             customerRepo.deleteById(id);
-             apiResponse.setStatusCode("0");
-             apiResponse.setMessage("Customer deleted successfully");
-             apiResponse.setData(null);
-         }
-     }catch (Exception e){
-         apiResponse.setStatusCode("1");
-         apiResponse.setMessage("error occurred "+e.getMessage());
-         apiResponse.setData(e.getMessage());
-     }
-       return apiResponse;
+         ApiResponse apiResponse = new ApiResponse();
+
+         customerRepo.findById(id)
+                 .orElseThrow(() -> new NoSuchElementException("Customer not found"));
+
+         customerRepo.deleteById(id);
+         apiResponse.setStatusCode("0");
+         apiResponse.setMessage("Customer deleted successfully");
+         apiResponse.setData(null);
+
+         return apiResponse;
     }
 
     @Override
     public ApiResponse searchCustomer(String nationalId, String memberNo) {
         ApiResponse apiResponse = new ApiResponse();
-        try {
-            Optional<CustomerEntity> customerOpt = customerRepo.getCustomerEntityByLocationOrMemberNo(nationalId, memberNo);
-            if ((nationalId == null || nationalId.isEmpty()) && (memberNo == null || memberNo.isEmpty())) {
-                apiResponse.setStatusCode("1");
-                apiResponse.setMessage("search parameter cannot be empty");
-                apiResponse.setData(null);
-            } else if (customerOpt.isEmpty()) {
-                apiResponse.setStatusCode("1");
-                apiResponse.setMessage("customer not found");
-                apiResponse.setData(null);
-            } else {
+
+            Optional<CustomerEntity> customerOpt = Optional.ofNullable(customerRepo.getCustomerEntityByLocationOrMemberNo(nationalId, memberNo)
+                    .orElseThrow(() -> new NoSuchElementException("Customer not found")));
+
                 CustomerEntity entity = customerOpt.get();
                 CustomerModel customerModel= utils.entityToModelMapper(entity);
+
                 apiResponse.setStatusCode("0");
                 apiResponse.setMessage("customer fetched successfully");
                 apiResponse.setData(customerModel);
-            }
-        } catch (Exception e) {
-            apiResponse.setStatusCode("1");
-            apiResponse.setMessage("error when fetching customer " + e.getMessage());
-            apiResponse.setData(e);
-        }
+
         return apiResponse;
     }
 }

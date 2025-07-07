@@ -4,9 +4,8 @@ package com.example.uhai_pos_api.HouseholdChild.Controller;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.HouseholdChild.Dto.HouseholdChildDto;
 import com.example.uhai_pos_api.HouseholdChild.Service.HouseholdChildService;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import java.util.Collection;
 import java.util.List;
@@ -20,17 +19,17 @@ public class HouseholdChildController {
     private HouseholdChildService householdChildService;
 
     @PostMapping("/create")
-    public ApiResponse createHouseholdChildren(@RequestBody List<HouseholdChildDto> children) {
+    public ApiResponse createHouseholdChildren(@Valid @RequestBody List<HouseholdChildDto> children) {
         return householdChildService.createChildren(children);
     }
 
     @PutMapping("/update/{id}")
-    public ApiResponse updateHouseholdChild(@PathVariable Long id, @Validated @RequestBody HouseholdChildDto child) {
+    public ApiResponse updateHouseholdChild(@PathVariable Long id, @Valid @RequestBody HouseholdChildDto child) {
         return householdChildService.updateChild(id, child);
     }
 
     @DeleteMapping("/delete")
-    public ApiResponse deleteHouseholdChildren(@Validated @RequestBody Collection<Long> ids) {
+    public ApiResponse deleteHouseholdChildren(@Valid @RequestBody Collection<Long> ids) {
         return householdChildService.deleteChildren(ids);
     }
 

@@ -1,0 +1,56 @@
+package com.example.uhai_pos_api.security.warehouse.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicInsert;
+import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@DynamicInsert
+@DynamicUpdate
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "warehouses")
+public class Warehouse {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(columnDefinition = "int(10)", nullable = false)
+    private Integer id;
+
+    @Column(length = 191, nullable = false)
+    private String name;
+
+    @Column(length = 191)
+    private String phone;
+
+    @Column(length = 191)
+    private String email;
+
+    @Column(columnDefinition = "text", nullable = false)
+    private String address;
+
+    @Column(name = "is_active", columnDefinition = "tinyint(1)")
+    private Integer isActive;
+
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "pos_accnt_id", columnDefinition = "int(11) default 1", nullable = false)
+    private Integer posAccountId;
+
+}
