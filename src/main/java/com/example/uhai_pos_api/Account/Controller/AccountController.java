@@ -5,6 +5,7 @@ import com.example.uhai_pos_api.Account.Dto.AccountDto;
 import com.example.uhai_pos_api.Account.Entity.AccountEntity;
 import com.example.uhai_pos_api.Account.Service.AccountService;
 import com.example.uhai_pos_api.Helper.ApiResponse;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +29,7 @@ public class AccountController {
 
     @PostMapping("createOrUpdate")
     public ResponseEntity<ApiResponse> createOrUpdateAccount(
-            @RequestBody AccountDto accountDto
+            @Valid @RequestBody AccountDto accountDto
     ) {
         return ResponseEntity.ok(accountService.createOrUpdateAccount(accountDto));
     }

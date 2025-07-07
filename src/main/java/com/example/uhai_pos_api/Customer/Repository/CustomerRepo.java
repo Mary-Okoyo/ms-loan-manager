@@ -23,11 +23,23 @@ public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
 
     boolean existsByEmail(String email);
 
+    boolean existsByEmailAndIdNot(String email, Long id);
+
     boolean existsByCountry(String studentId);
 
     boolean existsByLocation(String nationalId);
 
+    boolean existsByLocationAndIdNot(String nationalId, Long id);
+
     Optional<CustomerEntity> getCustomerEntityByLocationOrMemberNo(String nationalId, String memberNo);
 
     Optional<CustomerEntity> getCustomerEntityByLocation(String nationalId);
+
+    boolean existsByStudentId(String studentId);
+
+    boolean existsByStudentIdAndIdNot(String studentId, Long id);
+
+    boolean existsByKraPin(String kraPin);
+
+    boolean existsByKraPinAndIdNot(String kraPin, Long id);
 }
