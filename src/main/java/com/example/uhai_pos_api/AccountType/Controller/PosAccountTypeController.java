@@ -18,8 +18,7 @@ public class PosAccountTypeController {
             produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> getAllAcountTypes(
     ) {
-        final ApiResponse posAccountTypeEntityList = posAccountTypeService.getAllAccountTypes();
-        return ResponseEntity.ok(posAccountTypeEntityList);
+        return ResponseEntity.ok(posAccountTypeService.getAllAccountTypes());
     }
 
 }

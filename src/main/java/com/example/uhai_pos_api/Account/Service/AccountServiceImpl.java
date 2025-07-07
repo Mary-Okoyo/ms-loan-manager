@@ -9,8 +9,8 @@ import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -36,12 +36,8 @@ public class AccountServiceImpl implements AccountService{
     public ApiResponse<AccountModel> createOrUpdateAccount(AccountDto accountDto) {
         ApiResponse<AccountModel> apiResponse = new ApiResponse<>();
 
-        if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId())){
-            apiResponse.setStatusCode("1");
-            apiResponse.setMessage("Account Type Id does not exist");
-            apiResponse.setData(null);
-            return apiResponse;
-        }
+        if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId()))
+            throw new NoSuchElementException("Account Type Id does not exist");
 
         boolean exists = accountEntityRepo.existsByAccountId(accountDto.getAccountId());
 

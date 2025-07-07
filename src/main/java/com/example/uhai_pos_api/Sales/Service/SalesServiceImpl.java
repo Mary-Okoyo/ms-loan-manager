@@ -91,6 +91,7 @@ public class SalesServiceImpl implements SalesService {
                     .doOnNext(response -> {
                         logger.info("Post-Loyalty-Points Response: " + response);
                     })
+                    .publishOn(Schedulers.boundedElastic())
                     .flatMap(response -> {
                         try {
                             LoyaltyApiResponse apiResponse = objectMapper.readValue(response, LoyaltyApiResponse.class);
