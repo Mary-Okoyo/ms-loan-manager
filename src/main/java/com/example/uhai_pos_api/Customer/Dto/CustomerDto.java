@@ -72,4 +72,6 @@ public class CustomerDto {
     @Min(value = 1, message = "Pos Account Id must be greater than 0")
     private int posAccntId;
 
+    private boolean agreeToTerms;
+
 }

@@ -114,6 +114,7 @@ public class CustomerServiceImpl implements CustomerService {
             entity.setIsActive(2);
             entity.setInpl(dto.getInpl());
             entity.setPosAccntId(dto.getPosAccntId());
+            entity.setAgreeToTerms(dto.isAgreeToTerms());
 
             if (!isUpdate) {
                 entity.setCreatedAt(LocalDateTime.now());
