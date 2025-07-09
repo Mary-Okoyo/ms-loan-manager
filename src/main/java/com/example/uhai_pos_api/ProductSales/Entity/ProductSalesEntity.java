@@ -38,7 +38,7 @@ public class ProductSalesEntity {
     @Column(name = "qty", nullable = false, precision = 10, scale = 2)
     private BigDecimal quantity;
 
-    @Column(name = "return_qty", nullable = false, precision = 10, scale = 2)
+    @Column(name = "return_qty", nullable = false, precision = 10, scale = 2,columnDefinition = "TINYINT(1) DEFAULT 0")
     private BigDecimal returnQuantity = BigDecimal.ZERO;
 
     @Column(name = "sale_unit_id", nullable = false)
