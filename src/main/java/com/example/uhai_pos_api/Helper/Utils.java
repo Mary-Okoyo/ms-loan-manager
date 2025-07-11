@@ -68,6 +68,7 @@ public class Utils {
             customerModel.setPosAccntId(entity.getPosAccntId());
             customerModel.setIsActive(entity.getIsActive());
             customerModel.setMemberNo(entity.getMemberNo());
+            customerModel.setAgreeToTerms(entity.isAgreeToTerms());
 
             customerModel.setStudentId(entity.getCountry());
             customerModel.setUniversityName(entity.getCompanyName());

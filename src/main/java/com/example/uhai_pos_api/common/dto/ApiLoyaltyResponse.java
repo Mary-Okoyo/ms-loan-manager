@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class LoyaltyApiResponse {
+public class ApiLoyaltyResponse {
     private LocalDateTime timestamp;
     private String message;
     private int code;

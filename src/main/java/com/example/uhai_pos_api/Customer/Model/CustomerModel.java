@@ -44,6 +44,7 @@ public class CustomerModel {
     private String preferredSubLocationHospital;
     private Integer isActive;
     private String memberNo;
+    private boolean agreeToTerms;
     private List<HouseholdChildModel> householdChildren;
 
 }
