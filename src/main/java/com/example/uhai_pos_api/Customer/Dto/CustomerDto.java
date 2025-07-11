@@ -1,6 +1,7 @@
 package com.example.uhai_pos_api.Customer.Dto;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.validation.constraints.*;
@@ -20,9 +21,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CustomerDto {
-
-    private String customerType;
-
     private Long id;
 
     @NotBlank(message = "Full name is required")

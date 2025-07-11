@@ -1,6 +1,7 @@
 package com.example.uhai_pos_api.Customer.Service;
 
 import com.example.uhai_pos_api.Account.Repository.AccountEntityRepo;
+import com.example.uhai_pos_api.Customer.Api.LoyaltyCustomerDto;
 import com.example.uhai_pos_api.Customer.Dto.CustomerDto;
 import com.example.uhai_pos_api.Customer.Dto.StudentDto;
 import com.example.uhai_pos_api.Customer.Dto.VillagerDto;
@@ -9,23 +10,39 @@ import com.example.uhai_pos_api.Customer.Model.CustomerModel;
 import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
+import com.example.uhai_pos_api.Sales.Service.SalesServiceImpl;
+import com.example.uhai_pos_api.common.Status;
+import com.example.uhai_pos_api.common.dto.ApiLoyaltyResponse;
+import com.example.uhai_pos_api.utils.api.HttpService;
+import com.example.uhai_pos_api.utils.api.RequestHeaders;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.logging.Logger;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CustomerServiceImpl implements CustomerService {
+    @Value("${create-customer-to-loyalty-url}")
+    String createCustomerToLoyaltyUrl;
 
     private final CustomerRepo customerRepo;
     private final AccountEntityRepo accountEntityRepo;
     private final Utils utils;
+    private final HttpService httpService;
+    private final ObjectMapper objectMapper;
+    Logger logger = Logger.getLogger(CustomerServiceImpl.class.getName());
 
     @Override
     public ApiResponse createOrUpdateCustomer(CustomerDto dto) {
@@ -46,14 +63,14 @@ public class CustomerServiceImpl implements CustomerService {
                     (!isUpdate && customerRepo.existsByLocation(dto.getNationalId())) ||
                         (isUpdate && customerRepo.existsByLocationAndIdNot(dto.getNationalId(), dto.getId()))
             ) {
-              throw new DataIntegrityViolationException("National ID already exists");
+                throw new DataIntegrityViolationException("National ID already exists");
             }
 
             if (
                     (!isUpdate && customerRepo.existsByEmail(dto.getEmail())) ||
                          (isUpdate && customerRepo.existsByEmailAndIdNot(dto.getEmail(), dto.getId()))
             ) {
-                    throw new DataIntegrityViolationException("Email already exists");
+                 throw new DataIntegrityViolationException("Email already exists");
             }
 
             if(!accountEntityRepo.existsByAccountId(dto.getPosAccntId())){
@@ -75,6 +92,8 @@ public class CustomerServiceImpl implements CustomerService {
                 entity.setCampus(studentDto.getCampus());
                 entity.setYearOfStudy(studentDto.getYearOfStudy());
                 entity.setProgramme(studentDto.getProgramme());
+
+                entity.setCustomerType("student");
             }
             else if(dto instanceof VillagerDto villagerDto){
                 if (
@@ -92,10 +111,11 @@ public class CustomerServiceImpl implements CustomerService {
                 entity.setVillageHealthPromoterName(villagerDto.getVillageHealthPromoterName());
                 entity.setVillageHealthPromoterMobileNumber(villagerDto.getVillageHealthPromoterMobileNumber());
                 entity.setPreferredSubLocationHospital(villagerDto.getPreferredSubLocationHospital());
+
+                entity.setCustomerType("villager");
             }
 
             // Populate general customer fields
-            entity.setCustomerType(dto.getCustomerType());
             entity.setName(dto.getFullName());
             entity.setEmail(dto.getEmail());
             entity.setPhoneNumber(dto.getPrimaryPhone());
@@ -125,15 +145,85 @@ public class CustomerServiceImpl implements CustomerService {
 
             CustomerEntity savedEntity = customerRepo.save(entity);
 
-            CustomerModel customerModel= utils.entityToModelMapper(savedEntity);
+            if(!isUpdate) {
 
-            apiResponse.setStatusCode("0");
-            apiResponse.setMessage(isUpdate ? "Customer updated successfully" : "Customer created successfully");
-            apiResponse.setData(customerModel);
+                try {
+                    LoyaltyCustomerDto loyaltyCustomerDto = getLoyaltyCustomerDto(savedEntity);
 
-        return apiResponse;
+                    logger.info("STARTING Create-Customer-to-Loyalty Service.............");
+
+                    String response = httpService.sendRequest(
+                            createCustomerToLoyaltyUrl,
+                            HttpMethod.POST,
+                            RequestHeaders.loyalty,
+                            loyaltyCustomerDto,
+                            String.class
+                    ).block();
+
+                    ApiLoyaltyResponse apiLoyaltyResponse = objectMapper.readValue(response, ApiLoyaltyResponse.class);
+
+                    if (apiLoyaltyResponse.getCode() == 200) {
+                        savedEntity.setPosted(true);
+                        customerRepo.save(savedEntity);
+
+                        logger.info("ENDING Customer successfully integrated to Loyalty Service.");
+                    } else {
+                        logger.info("ENDING Loyalty service returned failure. Code: " + apiLoyaltyResponse.getCode() + " , Message: " + apiLoyaltyResponse.getMessage());
+                    }
+
+                }
+                catch (Exception e) {
+                    logger.info("ENDING Loyalty service failed, but customer is saved. Skipping loyalty post. Error: " + e.getMessage());
+                }
+                finally {
+                    CustomerModel customerModel = utils.entityToModelMapper(savedEntity);
+
+                    apiResponse.setStatusCode("0");
+                    apiResponse.setMessage("Customer created successfully");
+                    apiResponse.setData(customerModel);
+                }
+
+            }else {
+                CustomerModel customerModel = utils.entityToModelMapper(savedEntity);
+
+                apiResponse.setStatusCode("0");
+                apiResponse.setMessage("Customer updated successfully");
+                apiResponse.setData(customerModel);
+            }
+
+            return apiResponse;
     }
 
+    private LoyaltyCustomerDto getLoyaltyCustomerDto(CustomerEntity savedEntity) {
+        LoyaltyCustomerDto loyaltyCustomerDto = new LoyaltyCustomerDto();
+
+        loyaltyCustomerDto.setPosAccntId(Long.valueOf(savedEntity.getPosAccntId()));
+        loyaltyCustomerDto.setStudentId(savedEntity.getCustomerType().equals("villager") ? "0" : savedEntity.getStudentId());
+        loyaltyCustomerDto.setFullName(savedEntity.getName());
+        loyaltyCustomerDto.setEmail(savedEntity.getEmail());
+        loyaltyCustomerDto.setPrimaryPhone(savedEntity.getPhoneNumber());
+        loyaltyCustomerDto.setAlternatePhone(savedEntity.getAlternatePhone());
+        loyaltyCustomerDto.setUniversityCode(1);
+        loyaltyCustomerDto.setCampusCode(1);
+        loyaltyCustomerDto.setYearOfStudy(savedEntity.getCustomerType().equals("villager") ? 0 : savedEntity.getYearOfStudy());
+        loyaltyCustomerDto.setProgramme(savedEntity.getProgramme());
+        loyaltyCustomerDto.setNationalId(savedEntity.getLocation());
+        loyaltyCustomerDto.setNextOfKinName(savedEntity.getNextOfKin());
+        loyaltyCustomerDto.setNextOfKinMobile(savedEntity.getNextOfKinMobile());
+        loyaltyCustomerDto.setNextOfKinRelationship(savedEntity.getNextOfKinRelationship());
+        loyaltyCustomerDto.setInpl(Long.valueOf(savedEntity.getInpl()));
+        loyaltyCustomerDto.setCustomerStatus(Status.ACTIVE);
+        loyaltyCustomerDto.setCountryCode(1);
+        loyaltyCustomerDto.setCountyCode(1);
+        loyaltyCustomerDto.setConstituencyCode(1);
+        loyaltyCustomerDto.setWardCode(1);
+        loyaltyCustomerDto.setLocationCode(1);
+        loyaltyCustomerDto.setSubLocationCode(1);
+        loyaltyCustomerDto.setVillageCode(1);
+        loyaltyCustomerDto.setMemberNo(savedEntity.getMemberNo());
+
+        return loyaltyCustomerDto;
+    }
 
     @Override
     public ApiResponse getCustomerById(long id) {

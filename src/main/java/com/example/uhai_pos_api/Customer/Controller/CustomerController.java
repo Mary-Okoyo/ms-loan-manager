@@ -6,6 +6,7 @@ import com.example.uhai_pos_api.Customer.Service.CustomerService;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,8 +19,10 @@ public class CustomerController {
     private CustomerService customerService;
 
     @PostMapping("/createOrUpdateCustomer")
-    public ApiResponse createCustomer(@Valid @RequestBody CustomerDto customerDto) {
-        return customerService.createOrUpdateCustomer(customerDto);
+    public ResponseEntity<ApiResponse> createOrUpdateCustomer(@RequestBody @Valid CustomerDto dto) {
+        boolean isUpdate = dto.getId() != null;
+
+        return new ResponseEntity<>(customerService.createOrUpdateCustomer(dto), isUpdate ? HttpStatus.OK : HttpStatus.CREATED);
     }
 
     @GetMapping(path = "/getCustomerById",
