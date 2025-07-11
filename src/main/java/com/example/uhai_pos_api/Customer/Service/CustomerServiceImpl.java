@@ -10,7 +10,6 @@ import com.example.uhai_pos_api.Customer.Model.CustomerModel;
 import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
-import com.example.uhai_pos_api.Sales.Service.SalesServiceImpl;
 import com.example.uhai_pos_api.common.Status;
 import com.example.uhai_pos_api.common.dto.ApiLoyaltyResponse;
 import com.example.uhai_pos_api.utils.api.HttpService;

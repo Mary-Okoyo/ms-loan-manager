@@ -2,6 +2,8 @@ package com.example.uhai_pos_api.Helper;
 
 import com.example.uhai_pos_api.Account.Entity.AccountEntity;
 import com.example.uhai_pos_api.Account.Model.AccountModel;
+import com.example.uhai_pos_api.Category.Entity.CategoryEntity;
+import com.example.uhai_pos_api.Category.Model.CategoryModel;
 import com.example.uhai_pos_api.HouseholdChild.Dto.HouseholdChildDto;
 import com.example.uhai_pos_api.HouseholdChild.Entity.HouseholdChildEntity;
 import com.example.uhai_pos_api.Customer.Entity.CustomerEntity;
@@ -131,6 +133,25 @@ public class Utils {
 
         } catch (Exception e) {
             System.out.println("Error on Household Child entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+    public CategoryModel entityToModelMapper(CategoryEntity entity){
+        CategoryModel model = new CategoryModel();
+        try {
+            model.setId(entity.getId());
+            model.setName(entity.getName());
+            model.setImage(entity.getImage());
+            model.setParentId(entity.getParentId());
+            model.setIsActive(entity.getIsActive());
+            model.setWoocommerceCategoryId(entity.getWoocommerceCategoryId());
+            model.setSyncDisable(entity.getSyncDisable());
+            model.setAccountId(entity.getAccountId());
+            model.setPosAccountId(entity.getPosAccountId());
+
+        } catch (Exception e) {
+            System.out.println("Error on Category entityToModelMapper " + e.getMessage());
         }
         return model;
     }
