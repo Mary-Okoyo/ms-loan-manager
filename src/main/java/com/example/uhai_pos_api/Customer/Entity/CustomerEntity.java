@@ -190,4 +190,9 @@ public class CustomerEntity {
     @Column(name = "preferred_sub_location_hospital")
     private String preferredSubLocationHospital;
 
+    @Column(name = "agree_to_terms", columnDefinition = "tinyint(1) default 0")
+    private boolean agreeToTerms;
+
+    @Column(name = "posted", columnDefinition = "tinyint(1) default 0")
+    private boolean posted;
 }

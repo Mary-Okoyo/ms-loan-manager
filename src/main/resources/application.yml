@@ -24,6 +24,7 @@ spring:
     allow-bean-definition-overriding: true
 
 post-points-to-loyalty-url: ${POST_POINTS_TO_LOYALTY_URL:https://uhailoyaltyapi-uat.up.railway.app/api/v1/loyalty/history/record}
+create-customer-to-loyalty-url: ${CREATE_CUSTOMER_TO_LOYALTY_URL:https://uhailoyaltyapi-uat.up.railway.app/api/v1/customers/create}
 
 application:
   security:
@@ -59,6 +60,7 @@ spring:
     allow-bean-definition-overriding: true
 
 post-points-to-loyalty-url: ${POST_POINTS_TO_LOYALTY_URL}
+create-customer-to-loyalty-url: ${CREATE_CUSTOMER_TO_LOYALTY_URL}
 
 application:
   security:
