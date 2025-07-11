@@ -1,6 +1,6 @@
 package com.example.uhai_pos_api.Customer.Service;
 
-import com.example.uhai_pos_api.AccountType.Repository.PosAccountTypeRepo;
+import com.example.uhai_pos_api.Account.Repository.AccountEntityRepo;
 import com.example.uhai_pos_api.Customer.Dto.CustomerDto;
 import com.example.uhai_pos_api.Customer.Dto.StudentDto;
 import com.example.uhai_pos_api.Customer.Dto.VillagerDto;
@@ -24,7 +24,7 @@ import java.util.Optional;
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepo customerRepo;
-    private final PosAccountTypeRepo posAccountTypeRepo;
+    private final AccountEntityRepo accountEntityRepo;
     private final Utils utils;
 
     @Override
@@ -56,8 +56,8 @@ public class CustomerServiceImpl implements CustomerService {
                     throw new DataIntegrityViolationException("Email already exists");
             }
 
-            if(!posAccountTypeRepo.existsById(dto.getPosAccntId())){
-                throw new EntityNotFoundException("Account Type Id does not exist");
+            if(!accountEntityRepo.existsByAccountId(dto.getPosAccntId())){
+                throw new EntityNotFoundException("Pos Account does not exist");
             }
 
             if(dto instanceof StudentDto studentDto) {
