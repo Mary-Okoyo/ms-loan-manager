@@ -72,7 +72,7 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
 
                 createOrUpdateChild(childDto, customer, child);
 
-                apiResponse.setStatusCode("1");
+                apiResponse.setStatusCode("0");
                 apiResponse.setMessage("Household child updated successfully");
                 apiResponse.setData(utils.entityToModelMapper(child));
 
@@ -134,7 +134,7 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
             models.add(utils.entityToModelMapper(entity));
 
         apiResponse.setStatusCode("0");
-        apiResponse.setMessage("Household children fetched successfully by Parent NationalId");
+        apiResponse.setMessage("Household children fetched successfully by Parent National Id");
         apiResponse.setData(models);
         return apiResponse;
     }
