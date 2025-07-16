@@ -34,7 +34,7 @@ public class CategoryEntity {
     private Integer parentId;
 
     @Column(name = "is_active", columnDefinition = "tinyint(1)")
-    private Boolean isActive;
+    private Boolean active;
 
     @Column(name = "woocommerce_category_id", columnDefinition = "int(11)")
     private Integer woocommerceCategoryId;

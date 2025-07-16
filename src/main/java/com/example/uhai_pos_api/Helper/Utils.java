@@ -11,6 +11,8 @@ import com.example.uhai_pos_api.Customer.Model.CustomerModel;
 import com.example.uhai_pos_api.HouseholdChild.Model.HouseholdChildModel;
 import com.example.uhai_pos_api.HouseholdChild.Repository.HouseholdChildRepo;
 import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
+import com.example.uhai_pos_api.Product.Entity.ProductEntity;
+import com.example.uhai_pos_api.Product.Model.ProductModel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -144,7 +146,7 @@ public class Utils {
             model.setName(entity.getName());
             model.setImage(entity.getImage());
             model.setParentId(entity.getParentId());
-            model.setIsActive(entity.getIsActive());
+            model.setActive(entity.getActive());
             model.setWoocommerceCategoryId(entity.getWoocommerceCategoryId());
             model.setSyncDisable(entity.getSyncDisable());
             model.setAccountId(entity.getAccountId());
@@ -152,6 +154,21 @@ public class Utils {
 
         } catch (Exception e) {
             System.out.println("Error on Category entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+    public ProductModel entityToModelMapper(ProductEntity entity){
+        ProductModel model = new ProductModel();
+        try {
+            model.setId(entity.getId());
+            model.setName(entity.getName());
+            model.setImage(entity.getImage());
+            model.setCode(entity.getCode());
+            model.setIsVariant(entity.getIsVariant());
+
+        } catch (Exception e) {
+            System.out.println("Error on Product entityToModelMapper " + e.getMessage());
         }
         return model;
     }

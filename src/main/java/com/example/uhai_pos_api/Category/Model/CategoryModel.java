@@ -11,7 +11,7 @@ public class CategoryModel {
     private String name;
     private String image;
     private Integer parentId;
-    private Boolean isActive;
+    private Boolean active;
     private Integer woocommerceCategoryId;
     private Integer syncDisable;
     private Integer accountId;

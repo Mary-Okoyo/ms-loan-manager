@@ -19,8 +19,8 @@ public class CategoryController {
     @Autowired
     private CategoryService categoryService;
 
-    @GetMapping(path = "/getCategoryByPosAccountId", produces = {"application/json; charset=UTF-8"})
-    public ResponseEntity<ApiResponse> getCustomerById(
+    @GetMapping(path = "/posAccountId", produces = {"application/json; charset=UTF-8"})
+    public ResponseEntity<ApiResponse> getCategoriesByPosAccountId(
             @RequestParam("posAccountId") int posAccountId
     ) {
         return ResponseEntity.ok(categoryService.getCategories(posAccountId));
