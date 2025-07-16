@@ -18,16 +18,16 @@ public class ProductController {
     @Autowired
     private ProductService productService;
 
-    @GetMapping(path = "/category",produces = {"application/json; charset=UTF-8"})
+    @GetMapping(path = "/findByCategory/{categoryId}",produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> getProductsByCategory(
-            @RequestParam("categoryId") int categoryId
+            @PathVariable("categoryId") int categoryId
     ) {
         return ResponseEntity.ok(productService.getProductsByCategory(categoryId));
     }
 
-    @GetMapping(path = "/featured", produces = {"application/json; charset=UTF-8"})
+    @GetMapping(path = "/featured/findByPosAccountId/{posAccountId}", produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> getFeaturedProducts(
-            @RequestParam("posAccountId") int posAccountId,
+            @PathVariable("posAccountId") int posAccountId,
             @PageableDefault(size = 15) @ParameterObject Pageable pageable
     ) {
         return ResponseEntity.ok(productService.getFeaturedProducts(posAccountId, pageable));
