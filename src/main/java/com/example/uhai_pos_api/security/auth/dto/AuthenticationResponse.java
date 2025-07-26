@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.auth;
+package com.example.uhai_pos_api.security.auth.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -14,6 +14,5 @@ public class AuthenticationResponse {
 
   @JsonProperty("access_token")
   private String accessToken;
-  @JsonProperty("refresh_token")
-  private String refreshToken;
+
 }

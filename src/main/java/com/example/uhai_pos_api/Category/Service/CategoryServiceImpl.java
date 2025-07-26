@@ -23,7 +23,7 @@ public class CategoryServiceImpl implements CategoryService {
     public ApiResponse getCategories(int posAccountId) {
         ApiResponse apiResponse = new ApiResponse();
 
-        List<CategoryEntity> categoryEntityList = categoryRepo.searchByIsActiveAndPosAccountIdAndNameNot(true, posAccountId, "Raw Materials");
+        List<CategoryEntity> categoryEntityList = categoryRepo.searchByActiveAndPosAccountIdAndNameNot(true, posAccountId, "Raw Materials");
         List<CategoryModel> categoryModelList = new ArrayList<>();
 
         if(!categoryEntityList.isEmpty()) {

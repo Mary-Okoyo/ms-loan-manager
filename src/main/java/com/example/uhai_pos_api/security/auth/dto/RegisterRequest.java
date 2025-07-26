@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.auth;
+package com.example.uhai_pos_api.security.auth.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;

@@ -33,13 +33,13 @@ public class User {
     @Column(length = 191, nullable = false)
     private String password;
 
-    @Column(columnDefinition = "remember_token", length = 191, nullable = false)
+    @Column(name = "remember_token", length = 191, nullable = false)
     private String rememberToken;
 
     @Column(length = 191, nullable = false)
     private String phone;
 
-    @Column(columnDefinition = "company_name", length = 191, nullable = false)
+    @Column(name = "company_name", length = 191, nullable = false)
     private String companyName;
 
     @Column(name = "role_id", columnDefinition = "int(11)", nullable = false)

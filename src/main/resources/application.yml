@@ -29,10 +29,12 @@ create-customer-to-loyalty-url: ${CREATE_CUSTOMER_TO_LOYALTY_URL:https://uhailoy
 application:
   security:
     jwt:
-      secret-key: ${JWT_SECRET_KEY:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
-      expiration: ${JWT_EXPIRATION:86400000}
-      refresh-token:
-        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
+      #secret-key: ${JWT_SECRET_KEY:uEruGOEJZxm9GhdxzMn62d0D+KeqEDIp3WHcbxFyDOOMSrlSyJ+5uOrEScCST7PUuVynWvDB6+YOwh1loM5Y8Q==}
+      secret-key: ${JWT_SECRET_KEY:U-1VdzPNbt9nIHQQ8yxj-4RdL0wtjvclM_vuRFXE540=}
+      #expiration: ${JWT_EXPIRATION:10800000}
+#      expiration: ${JWT_EXPIRATION:86400000} //24 hours
+#      refresh-token:
+#        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
 
 ---
 spring:
@@ -43,7 +45,8 @@ spring:
    driver-class-name: com.mysql.cj.jdbc.Driver
    username: ${MYSQLUSER}
    password: ${MYSQL_ROOT_PASSWORD}
-   url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+#   url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+   url: jdbc:${MYSQL_PRIVATE_URL}
    hikari:
      max-lifetime: 50000
      idle-timeout: 30000
@@ -67,8 +70,8 @@ application:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
       expiration: ${JWT_EXPIRATION}
-      refresh-token:
-        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION}
+#      refresh-token:
+#        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION}
 
 
 
