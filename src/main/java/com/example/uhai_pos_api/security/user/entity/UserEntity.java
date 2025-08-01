@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.user.model;
+package com.example.uhai_pos_api.Security.user.entity;
 
 
 import jakarta.persistence.*;
@@ -6,8 +6,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.DynamicInsert;
 import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -17,7 +21,7 @@ import org.hibernate.annotations.DynamicUpdate;
 @AllArgsConstructor
 @Entity
 @Table(name = "users")
-public class User {
+public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,4 +60,15 @@ public class User {
 
     @Column(name = "is_deleted", columnDefinition = "tinyint(1)", nullable = false)
     private Integer isDeleted;
+
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "pos_accnt_id", columnDefinition = "int(11) default 1", nullable = false)
+    private Integer posAccountId;
 }

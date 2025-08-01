@@ -1,5 +1,6 @@
 package com.example.uhai_pos_api.Product.Repository;
 
+import com.example.uhai_pos_api.Product.Dto.ProductInt;
 import com.example.uhai_pos_api.Product.Entity.ProductEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,27 +14,27 @@ public interface ProductRepo extends JpaRepository<ProductEntity, Integer> {
 
     @Query("""
             SELECT
-             pe.id,
-             pe.name,
-             pe.code,
-             pe.image,
-             pe.isVariant
+             pe.id as id,
+             pe.name as name,
+             pe.code as code,
+             pe.image as image,
+             pe.isVariant as isVariant
             FROM ProductEntity pe
             JOIN CategoryEntity ce ON pe.categoryId = ce.id
             WHERE pe.isActive = 1 AND ce.id = :categoryId
           """)
-    List<ProductEntity> getCategoryProducts(@Param("categoryId") Integer categoryId);
+    List<ProductInt> getCategoryProducts(@Param("categoryId") Integer categoryId);
 
     @Query(value = """
             SELECT
-                  pe.id,
-                  pe.name,
-                  pe.code,
-                  pe.image,
-                  pe.isVariant
+                pe.id as id,
+                pe.name as name,
+                pe.code as code,
+                pe.image as image,
+                pe.isVariant as isVariant
             FROM ProductEntity pe
-            WHERE pe.isActive = 1 AND pe.featured = 1 AND pe.pos_accnt_id = :posAccountId
-          """, nativeQuery = true)
-    Page<ProductEntity> getFeaturedProducts(@Param("posAccountId") Integer posAccountId, Pageable pageable);
+            WHERE pe.isActive = 1 AND pe.featured = 1 AND pe.posAccountId = :posAccountId
+          """)
+    Page<ProductInt> getFeaturedProducts(@Param("posAccountId") Integer posAccountId, Pageable pageable);
 
 }

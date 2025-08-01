@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.config;
+package com.example.uhai_pos_api.Security.config;
 
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;

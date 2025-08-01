@@ -3,6 +3,7 @@ package com.example.uhai_pos_api.Product.Service;
 
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
+import com.example.uhai_pos_api.Product.Dto.ProductInt;
 import com.example.uhai_pos_api.Product.Entity.ProductEntity;
 import com.example.uhai_pos_api.Product.Model.ProductModel;
 import com.example.uhai_pos_api.Product.Repository.ProductRepo;
@@ -25,20 +26,24 @@ public class ProductServiceImpl implements ProductService {
     public ApiResponse getProductsByCategory(int categoryId) {
         ApiResponse apiResponse = new ApiResponse();
 
-        List<ProductEntity> productEntityList = productRepo.getCategoryProducts(categoryId);
-        List<ProductModel> productModelList = new ArrayList<>();
+        try {
+            List<ProductInt> productIntList = productRepo.getCategoryProducts(categoryId);
+            List<ProductModel> productModelList = new ArrayList<>();
 
-        if(!productEntityList.isEmpty()) {
-            for (ProductEntity entity : productEntityList) {
-                ProductModel categoryModel = utils.entityToModelMapper(entity);
-                productModelList.add(categoryModel);
+            if (!productIntList.isEmpty()) {
+                for (ProductInt entity : productIntList) {
+                    ProductModel productModel = utils.entityToModelMapper(entity);
+                    productModelList.add(productModel);
+                }
+
+                apiResponse.setStatusCode("0");
+                apiResponse.setMessage("Products fetched successfully by Category");
+                apiResponse.setData(productModelList);
+            } else {
+                throw new EntityNotFoundException("Products not found for Category");
             }
-
-            apiResponse.setStatusCode("0");
-            apiResponse.setMessage("Products fetched successfully by Category");
-            apiResponse.setData(productModelList);
-        }else{
-            throw new EntityNotFoundException("Products not found for Category");
+        } catch(Exception e){
+            e.printStackTrace();
         }
 
         return apiResponse;
@@ -48,11 +53,11 @@ public class ProductServiceImpl implements ProductService {
     public ApiResponse getFeaturedProducts(int posAccountId, Pageable pageable) {
         ApiResponse apiResponse = new ApiResponse();
 
-        Page<ProductEntity> productEntityList = productRepo.getFeaturedProducts(posAccountId, pageable);
+        Page<ProductInt> productIntList = productRepo.getFeaturedProducts(posAccountId, pageable);
         List<ProductModel> productModelList = new ArrayList<>();
 
-        if(!productEntityList.isEmpty()) {
-            for (ProductEntity entity : productEntityList) {
+        if(!productIntList.isEmpty()) {
+            for (ProductInt entity : productIntList) {
                 ProductModel categoryModel = utils.entityToModelMapper(entity);
                 productModelList.add(categoryModel);
             }

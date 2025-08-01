@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.role.dto;
+package com.example.uhai_pos_api.Security.role.dto;
 
 
 import com.example.uhai_pos_api.common.Status;

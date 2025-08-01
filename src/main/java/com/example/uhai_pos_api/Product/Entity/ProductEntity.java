@@ -150,5 +150,5 @@ public class ProductEntity {
     private LocalDateTime updatedAt;
 
     @Column(name = "pos_accnt_id", nullable = false)
-    private Integer posAccountId = 1;
+    private Integer posAccountId;
 }

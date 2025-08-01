@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.user.model;
+package com.example.uhai_pos_api.Security.user.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

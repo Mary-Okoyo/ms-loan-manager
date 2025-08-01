@@ -11,8 +11,11 @@ import com.example.uhai_pos_api.Customer.Model.CustomerModel;
 import com.example.uhai_pos_api.HouseholdChild.Model.HouseholdChildModel;
 import com.example.uhai_pos_api.HouseholdChild.Repository.HouseholdChildRepo;
 import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
+import com.example.uhai_pos_api.Product.Dto.ProductInt;
 import com.example.uhai_pos_api.Product.Entity.ProductEntity;
 import com.example.uhai_pos_api.Product.Model.ProductModel;
+import com.example.uhai_pos_api.Security.user.entity.UserEntity;
+import com.example.uhai_pos_api.Security.user.model.UserModel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -158,7 +161,7 @@ public class Utils {
         return model;
     }
 
-    public ProductModel entityToModelMapper(ProductEntity entity){
+    public ProductModel entityToModelMapper(ProductInt entity){
         ProductModel model = new ProductModel();
         try {
             model.setId(entity.getId());
@@ -169,6 +172,24 @@ public class Utils {
 
         } catch (Exception e) {
             System.out.println("Error on Product entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+    public UserModel entityToModelMapper(UserEntity entity){
+        UserModel model = new UserModel();
+        try {
+            model.setId(entity.getId());
+            model.setUsername(entity.getName());
+            model.setEmail(entity.getEmail());
+            model.setPhone(entity.getPhone());
+            model.setCompanyName(entity.getCompanyName());
+            model.setRoleId(entity.getRoleId());
+            model.setPosAccountId(entity.getPosAccountId());
+            model.setIsActive(entity.getIsActive());
+
+        } catch (Exception e) {
+            System.out.println("Error on User entityToModelMapper " + e.getMessage());
         }
         return model;
     }

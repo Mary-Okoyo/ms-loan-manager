@@ -1,6 +1,10 @@
-package com.example.uhai_pos_api.security.auth.dto;
+package com.example.uhai_pos_api.Security.auth.dto;
+
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,14 +16,28 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class RegisterRequest {
-  private String userFirstname;
-  private String userLastname;
-  private String userEmail;
-  private String userPassword;
-  private Integer userCountryCode;
-  private String userPhone;
-  private Integer userIdNumber;
-  private Integer userHudumaNo;
-  private String userUsername;
-  private Integer roleId; // ID of the associated role
+
+  @NotBlank(message = "Username is required")
+  private String username;
+
+  @NotBlank(message = "Email address is required")
+  private String email;
+
+  @NotBlank(message = "Password is required")
+  private String password;
+
+  @NotBlank(message = "Phone number is required")
+  private String phone;
+
+  @NotBlank(message = "Company name is required")
+  private String companyName;
+
+  @NotBlank(message = "Role is required")
+  @Min(value = 1, message = "Role Id must be greater than 0")
+  private Integer roleId;
+
+  @NotNull(message = "Pos Account Id is required")
+  @Min(value = 1, message = "Pos Account Id must be greater than 0")
+  private int posAccountId;
+
 }

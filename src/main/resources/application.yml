@@ -12,7 +12,9 @@ spring:
     password: ${MYSQL_PASSWORD:PAunr5anBYL2kHTHxe2E}
     url: jdbc:mysql://${MYSQL_HOST:uhai.africa}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:uhaiafri_test_last}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
     hikari:
-      max-lifetime: 50000
+      max-lifetime: 1800000    # 30 minutes
+      idle-timeout: 600000     # 10 minutes
+      keepalive-time: 300000   # 5 minutes
   jpa:
     hibernate:
       ddl-auto: update
@@ -30,7 +32,7 @@ application:
   security:
     jwt:
       #secret-key: ${JWT_SECRET_KEY:uEruGOEJZxm9GhdxzMn62d0D+KeqEDIp3WHcbxFyDOOMSrlSyJ+5uOrEScCST7PUuVynWvDB6+YOwh1loM5Y8Q==}
-      secret-key: ${JWT_SECRET_KEY:U-1VdzPNbt9nIHQQ8yxj-4RdL0wtjvclM_vuRFXE540=}
+      secret-key: ${JWT_SECRET_KEY:a-string-secret-at-least-256-bits-long}
       #expiration: ${JWT_EXPIRATION:10800000}
 #      expiration: ${JWT_EXPIRATION:86400000} //24 hours
 #      refresh-token:
@@ -48,10 +50,13 @@ spring:
 #   url: jdbc:${MYSQL_PRIVATE_URL}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
    url: jdbc:${MYSQL_PRIVATE_URL}
    hikari:
-     max-lifetime: 50000
-     idle-timeout: 30000
-     connection-timeout: 30000
-     validation-timeout: 3000
+#     max-lifetime: 50000
+#     idle-timeout: 30000
+#     connection-timeout: 30000
+#     validation-timeout: 3000
+      max-lifetime: 1800000    # 30 minutes
+      idle-timeout: 600000     # 10 minutes
+      keepalive-time: 300000   # 5 minutes
   jpa:
     hibernate:
       ddl-auto: update
@@ -69,7 +74,7 @@ application:
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
-      expiration: ${JWT_EXPIRATION}
+      #expiration: ${JWT_EXPIRATION}
 #      refresh-token:
 #        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION}
 

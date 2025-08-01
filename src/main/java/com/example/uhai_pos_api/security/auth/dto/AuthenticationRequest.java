@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.auth.dto;
+package com.example.uhai_pos_api.Security.auth.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
