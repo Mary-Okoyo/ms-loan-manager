@@ -1,23 +1,19 @@
-package com.example.uhai_pos_api.exceptions;
+package com.example.uhai_pos_api.Exception;
 
 
 import com.example.uhai_pos_api.Helper.ApiResponse;
-import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import jakarta.persistence.EntityNotFoundException;
-
 import java.net.BindException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.NoSuchElementException;
