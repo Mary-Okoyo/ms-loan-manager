@@ -12,9 +12,9 @@ spring:
     password: ${MYSQL_PASSWORD:PAunr5anBYL2kHTHxe2E}
     url: jdbc:mysql://${MYSQL_HOST:uhai.africa}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:uhaiafri_test_last}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
     hikari:
-      max-lifetime: 1800000    # 30 minutes
-      idle-timeout: 600000     # 10 minutes
-      keepalive-time: 300000   # 5 minutes
+      maxLifetime: 1800000    # 30 minutes
+      idleTimeout: 600000     # 10 minutes
+      keepaliveTime: 300000   # 5 minutes
   jpa:
     hibernate:
       ddl-auto: update
@@ -54,9 +54,9 @@ spring:
 #     idle-timeout: 30000
 #     connection-timeout: 30000
 #     validation-timeout: 3000
-      max-lifetime: 1800000    # 30 minutes
-      idle-timeout: 600000     # 10 minutes
-      keepalive-time: 300000   # 5 minutes
+      maxLifetime: 1800000    # 30 minutes
+      idleTimeout: 600000     # 10 minutes
+      keepaliveTime: 300000   # 5 minutes
   jpa:
     hibernate:
       ddl-auto: update
