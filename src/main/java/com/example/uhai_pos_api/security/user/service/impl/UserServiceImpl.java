@@ -3,9 +3,6 @@ package com.example.uhai_pos_api.Security.user.service.impl;
 
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
-import com.example.uhai_pos_api.Security.auth.dto.AuthenticationRequest;
-import com.example.uhai_pos_api.Security.auth.dto.AuthenticationResponse;
-import com.example.uhai_pos_api.Security.auth.dto.RegisterRequest;
 import com.example.uhai_pos_api.Security.user.entity.UserEntity;
 import com.example.uhai_pos_api.Security.user.model.UserModel;
 import com.example.uhai_pos_api.Security.user.repository.UserRepository;
@@ -13,11 +10,7 @@ import com.example.uhai_pos_api.Security.user.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

@@ -4,6 +4,7 @@ package com.example.uhai_pos_api.Security.auth.service.impl;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
 import com.example.uhai_pos_api.Security.auth.dto.AuthenticationRequest;
+import com.example.uhai_pos_api.Security.auth.dto.AuthToken;
 import com.example.uhai_pos_api.Security.auth.dto.AuthenticationResponse;
 import com.example.uhai_pos_api.Security.auth.dto.RegisterRequest;
 import com.example.uhai_pos_api.Security.auth.service.AuthenticationService;
@@ -11,7 +12,6 @@ import com.example.uhai_pos_api.Security.auth.service.JwtService;
 import com.example.uhai_pos_api.Security.user.entity.UserEntity;
 import com.example.uhai_pos_api.Security.user.model.UserModel;
 import com.example.uhai_pos_api.Security.user.repository.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,8 +22,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 @Slf4j
@@ -104,10 +102,19 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     private AuthenticationResponse createAuthResponse(UserEntity userEntity){
+        AuthToken authToken = AuthToken
+                .builder()
+                .accessToken(jwtService.generateJwt(userEntity))
+                .tokenType("Bearer")
+                .expiresIn(3600)
+                .build();
+
+        UserModel userModel = utils.entityToModelMapper(userEntity);
+
         return AuthenticationResponse
                 .builder()
-                .accessToken(jwtService.generateJwt(userEntity.getName()))
-                .expiresIn(3599)
+                .token(authToken)
+                .user(userModel)
                 .build();
     }
 

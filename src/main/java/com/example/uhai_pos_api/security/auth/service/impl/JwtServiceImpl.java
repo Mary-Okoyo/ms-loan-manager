@@ -2,6 +2,7 @@ package com.example.uhai_pos_api.Security.auth.service.impl;
 
 
 import com.example.uhai_pos_api.Security.auth.service.JwtService;
+import com.example.uhai_pos_api.Security.user.entity.UserEntity;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -15,6 +16,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -24,9 +27,15 @@ public class JwtServiceImpl implements JwtService {
     private String secretKey;
 
     @Override
-    public String generateJwt(String subject) {
+    public String generateJwt(UserEntity userEntity) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("userId", userEntity.getId());
+        claims.put("username", userEntity.getName());
+        claims.put("email", userEntity.getEmail());
+
         return Jwts.builder()
-                .setSubject(subject)
+                .setClaims(claims)
+                .setSubject(userEntity.getName())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(Date.from(Instant.now().plus(1, ChronoUnit.HOURS)))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)

@@ -1,6 +1,6 @@
 package com.example.uhai_pos_api.Security.auth.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.example.uhai_pos_api.Security.user.model.UserModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,10 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class AuthenticationResponse {
 
-  @JsonProperty("access_token")
-  private String accessToken;
-
-  @JsonProperty("expires_in")
-  private Integer expiresIn;
+    private AuthToken token;
+    private UserModel user;
 
 }

@@ -2,6 +2,7 @@ package com.example.uhai_pos_api.Security.user.model;
 
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

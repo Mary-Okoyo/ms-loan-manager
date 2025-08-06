@@ -3,7 +3,6 @@ package com.example.uhai_pos_api.Security.auth.controller;
 
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Security.auth.dto.AuthenticationRequest;
-import com.example.uhai_pos_api.Security.auth.dto.AuthenticationResponse;
 import com.example.uhai_pos_api.Security.auth.dto.RegisterRequest;
 import com.example.uhai_pos_api.Security.auth.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
