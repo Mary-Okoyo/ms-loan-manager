@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "customer_types")
+@Table(name = "pos_customer_types")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
