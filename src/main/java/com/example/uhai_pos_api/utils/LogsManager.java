@@ -1,11 +1,11 @@
-package com.example.uhai_pos_api.utils;
+package com.example.uhai_pos_api.Utils;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static com.example.uhai_pos_api.utils.GlobalVariables.LOGGER_FORMAT;
-import static com.example.uhai_pos_api.utils.GlobalVariables.LOG_PROFILE;
-import static com.example.uhai_pos_api.utils.Utilities.parseToJsonString;
+import static com.example.uhai_pos_api.Utils.GlobalVariables.LOGGER_FORMAT;
+import static com.example.uhai_pos_api.Utils.GlobalVariables.LOG_PROFILE;
+import static com.example.uhai_pos_api.Utils.Utilities.parseToJsonString;
 
 /**
  * The type Logs mgr.

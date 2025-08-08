@@ -1,23 +1,24 @@
 package com.example.uhai_pos_api.Helper;
 
-import com.example.uhai_pos_api.Components.Account.Entity.AccountEntity;
-import com.example.uhai_pos_api.Components.Account.Model.AccountModel;
-import com.example.uhai_pos_api.Components.Category.Entity.CategoryEntity;
-import com.example.uhai_pos_api.Components.Category.Model.CategoryModel;
-import com.example.uhai_pos_api.Components.HouseholdChild.Entity.HouseholdChildEntity;
-import com.example.uhai_pos_api.Components.Customer.Entity.CustomerEntity;
-import com.example.uhai_pos_api.Components.Customer.Model.CustomerModel;
-import com.example.uhai_pos_api.Components.HouseholdChild.Model.HouseholdChildModel;
-import com.example.uhai_pos_api.Components.HouseholdChild.Repository.HouseholdChildRepo;
-import com.example.uhai_pos_api.Components.Customer.Repository.CustomerRepo;
-import com.example.uhai_pos_api.Components.Product.Dto.ProductInt;
-import com.example.uhai_pos_api.Components.Product.Model.ProductModel;
+
+import com.example.uhai_pos_api.Modules.Account.Entity.AccountEntity;
+import com.example.uhai_pos_api.Modules.Account.Model.AccountModel;
+import com.example.uhai_pos_api.Modules.Category.Entity.CategoryEntity;
+import com.example.uhai_pos_api.Modules.Category.Model.CategoryModel;
+import com.example.uhai_pos_api.Modules.CustomerType.Mapping.CustomerTypeMappingService;
+import com.example.uhai_pos_api.Modules.HouseholdChild.Entity.HouseholdChildEntity;
+import com.example.uhai_pos_api.Modules.Customer.Entity.CustomerEntity;
+import com.example.uhai_pos_api.Modules.Customer.Model.CustomerModel;
+import com.example.uhai_pos_api.Modules.HouseholdChild.Model.HouseholdChildModel;
+import com.example.uhai_pos_api.Modules.HouseholdChild.Repository.HouseholdChildRepo;
+import com.example.uhai_pos_api.Modules.Customer.Repository.CustomerRepo;
+import com.example.uhai_pos_api.Modules.Product.Dto.ProductInt;
+import com.example.uhai_pos_api.Modules.Product.Model.ProductModel;
 import com.example.uhai_pos_api.Security.user.entity.UserEntity;
 import com.example.uhai_pos_api.Security.user.model.UserModel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,10 +28,11 @@ public class Utils {
 
     private final CustomerRepo customerRepo;
     private final HouseholdChildRepo householdChildRepo;
+    private final CustomerTypeMappingService customerTypeMappingService;
 
     public String generateNextMemberNo(Integer posAccntId) {
 
-        String latestMemberNo = customerRepo.findLatestMemberNo(posAccntId); // e.g., "00025"
+        String latestMemberNo = customerRepo.findLatestMemberNo(posAccntId);
 
         int nextNumber = 1;
         if (latestMemberNo != null && latestMemberNo.matches("\\d+")) {
@@ -90,17 +92,15 @@ public class Utils {
             customerModel.setVillageHealthPromoterName(entity.getVillageHealthPromoterName());
             customerModel.setVillageHealthPromoterMobileNumber(entity.getVillageHealthPromoterMobileNumber());
             customerModel.setPreferredSubLocationHospital(entity.getPreferredSubLocationHospital());
-            
-            if(customerModel.getCustomerType().equals("villager")){
-                List<HouseholdChildEntity> childEntities = householdChildRepo.findByCustomerEntity(entity);
-                List<HouseholdChildModel> children = new ArrayList<>();
+
+            List<HouseholdChildEntity> childEntities = householdChildRepo.findByCustomerEntity(entity);
+            List<HouseholdChildModel> children = new ArrayList<>();
                 
-                for(HouseholdChildEntity childEntity: childEntities){
-                    children.add(entityToModelMapper(childEntity));
-                }
-                
-                customerModel.setHouseholdChildren(children);
+            for(HouseholdChildEntity childEntity: childEntities){
+                children.add(entityToModelMapper(childEntity));
             }
+                
+            customerModel.setHouseholdChildren(children);
 
         } catch (Exception e) {
            System.out.println("Error on Customer entityToModelMapper " + e.getMessage());

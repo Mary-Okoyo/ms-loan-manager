@@ -3,15 +3,9 @@ package com.example.uhai_pos_api.Security.user.controller;
 
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Security.user.service.UserService;
-import com.example.uhai_pos_api.common.Acknowledgement;
 import lombok.RequiredArgsConstructor;
-import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import java.security.Principal;
 
 @RestController
 @RequestMapping("user")
