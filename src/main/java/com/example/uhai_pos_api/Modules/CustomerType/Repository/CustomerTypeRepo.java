@@ -9,7 +9,5 @@ import java.util.List;
 
 @Repository
 public interface CustomerTypeRepo extends JpaRepository<CustomerTypeEntity, Integer> {
-   List<CustomerTypeEntity> getByAccountType(Integer accountTypeId);
-
-   boolean existsByNameNot(String name);
+   List<CustomerTypeEntity> getByPosAccountType(Integer accountTypeId);
 }

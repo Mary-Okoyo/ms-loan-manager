@@ -29,10 +29,10 @@ public class CustomerTypeMappingService {
     @PostConstruct
     public void initializeCustomerTypeMapping() {
         for (CustomerTypeEntity entity : customerTypeRepo.findAll()) {
-            if (entity.getAccountType() == 1) {
-                customerTypeMap.put(entity.getName(), Pair.of(entity.getAccountType(), StudentDto.class));
-            } else if (entity.getAccountType() == 2) {
-                customerTypeMap.put(entity.getName(), Pair.of(entity.getAccountType(), VillagerDto.class));
+            if (entity.getPosAccountType() == 1) {
+                customerTypeMap.put(entity.getName(), Pair.of(entity.getPosAccountType(), StudentDto.class));
+            } else if (entity.getPosAccountType() == 2) {
+                customerTypeMap.put(entity.getName(), Pair.of(entity.getPosAccountType(), VillagerDto.class));
             }
         }
 

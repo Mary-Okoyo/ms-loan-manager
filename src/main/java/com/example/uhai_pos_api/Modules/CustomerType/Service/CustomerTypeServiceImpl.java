@@ -19,7 +19,7 @@ public class CustomerTypeServiceImpl implements CustomerTypeService {
         try{
             apiResponse.setStatusCode("0");
             apiResponse.setMessage("Customer types fetched successfully");
-            apiResponse.setData(customerTypeRepo.getByAccountType(accountTypeId));
+            apiResponse.setData(customerTypeRepo.getByPosAccountType(accountTypeId));
         }
         catch(Exception ignored) {}
 
