@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.biller.model;
+package com.example.uhai_pos_api.Security.biller.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

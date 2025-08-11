@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.user;
+package com.example.uhai_pos_api.Security.user;
 
 import lombok.Builder;
 import lombok.Getter;

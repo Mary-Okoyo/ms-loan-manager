@@ -1,18 +1,24 @@
 package com.example.uhai_pos_api.Helper;
 
-import com.example.uhai_pos_api.Account.Entity.AccountEntity;
-import com.example.uhai_pos_api.Account.Model.AccountModel;
-import com.example.uhai_pos_api.HouseholdChild.Dto.HouseholdChildDto;
-import com.example.uhai_pos_api.HouseholdChild.Entity.HouseholdChildEntity;
-import com.example.uhai_pos_api.Customer.Entity.CustomerEntity;
-import com.example.uhai_pos_api.Customer.Model.CustomerModel;
-import com.example.uhai_pos_api.HouseholdChild.Model.HouseholdChildModel;
-import com.example.uhai_pos_api.HouseholdChild.Repository.HouseholdChildRepo;
-import com.example.uhai_pos_api.Customer.Repository.CustomerRepo;
+
+import com.example.uhai_pos_api.Modules.Account.Entity.AccountEntity;
+import com.example.uhai_pos_api.Modules.Account.Model.AccountModel;
+import com.example.uhai_pos_api.Modules.Category.Entity.CategoryEntity;
+import com.example.uhai_pos_api.Modules.Category.Model.CategoryModel;
+import com.example.uhai_pos_api.Modules.CustomerType.Mapping.CustomerTypeMappingService;
+import com.example.uhai_pos_api.Modules.HouseholdChild.Entity.HouseholdChildEntity;
+import com.example.uhai_pos_api.Modules.Customer.Entity.CustomerEntity;
+import com.example.uhai_pos_api.Modules.Customer.Model.CustomerModel;
+import com.example.uhai_pos_api.Modules.HouseholdChild.Model.HouseholdChildModel;
+import com.example.uhai_pos_api.Modules.HouseholdChild.Repository.HouseholdChildRepo;
+import com.example.uhai_pos_api.Modules.Customer.Repository.CustomerRepo;
+import com.example.uhai_pos_api.Modules.Product.Dto.ProductInt;
+import com.example.uhai_pos_api.Modules.Product.Model.ProductModel;
+import com.example.uhai_pos_api.Security.user.entity.UserEntity;
+import com.example.uhai_pos_api.Security.user.model.UserModel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,10 +28,11 @@ public class Utils {
 
     private final CustomerRepo customerRepo;
     private final HouseholdChildRepo householdChildRepo;
+    private final CustomerTypeMappingService customerTypeMappingService;
 
     public String generateNextMemberNo(Integer posAccntId) {
 
-        String latestMemberNo = customerRepo.findLatestMemberNo(posAccntId); // e.g., "00025"
+        String latestMemberNo = customerRepo.findLatestMemberNo(posAccntId);
 
         int nextNumber = 1;
         if (latestMemberNo != null && latestMemberNo.matches("\\d+")) {
@@ -85,17 +92,15 @@ public class Utils {
             customerModel.setVillageHealthPromoterName(entity.getVillageHealthPromoterName());
             customerModel.setVillageHealthPromoterMobileNumber(entity.getVillageHealthPromoterMobileNumber());
             customerModel.setPreferredSubLocationHospital(entity.getPreferredSubLocationHospital());
-            
-            if(customerModel.getCustomerType().equals("villager")){
-                List<HouseholdChildEntity> childEntities = householdChildRepo.findByCustomerEntity(entity);
-                List<HouseholdChildModel> children = new ArrayList<>();
+
+            List<HouseholdChildEntity> childEntities = householdChildRepo.findByCustomerEntity(entity);
+            List<HouseholdChildModel> children = new ArrayList<>();
                 
-                for(HouseholdChildEntity childEntity: childEntities){
-                    children.add(entityToModelMapper(childEntity));
-                }
-                
-                customerModel.setHouseholdChildren(children);
+            for(HouseholdChildEntity childEntity: childEntities){
+                children.add(entityToModelMapper(childEntity));
             }
+                
+            customerModel.setHouseholdChildren(children);
 
         } catch (Exception e) {
            System.out.println("Error on Customer entityToModelMapper " + e.getMessage());
@@ -131,6 +136,58 @@ public class Utils {
 
         } catch (Exception e) {
             System.out.println("Error on Household Child entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+    public CategoryModel entityToModelMapper(CategoryEntity entity){
+        CategoryModel model = new CategoryModel();
+        try {
+            model.setId(entity.getId());
+            model.setName(entity.getName());
+            model.setImage(entity.getImage());
+            model.setParentId(entity.getParentId());
+            model.setActive(entity.getActive());
+            model.setWoocommerceCategoryId(entity.getWoocommerceCategoryId());
+            model.setSyncDisable(entity.getSyncDisable());
+            model.setAccountId(entity.getAccountId());
+            model.setPosAccountId(entity.getPosAccountId());
+
+        } catch (Exception e) {
+            System.out.println("Error on Category entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+    public ProductModel entityToModelMapper(ProductInt entity){
+        ProductModel model = new ProductModel();
+        try {
+            model.setId(entity.getId());
+            model.setName(entity.getName());
+            model.setImage(entity.getImage());
+            model.setCode(entity.getCode());
+            model.setIsVariant(entity.getIsVariant());
+
+        } catch (Exception e) {
+            System.out.println("Error on Product entityToModelMapper " + e.getMessage());
+        }
+        return model;
+    }
+
+    public UserModel entityToModelMapper(UserEntity entity){
+        UserModel model = new UserModel();
+        try {
+            model.setId(entity.getId());
+            model.setUsername(entity.getName());
+            model.setEmail(entity.getEmail());
+            model.setPhone(entity.getPhone());
+            model.setCompanyName(entity.getCompanyName());
+            model.setRoleId(entity.getRoleId());
+            model.setPosAccountId(entity.getPosAccountId());
+            model.setIsActive(entity.getIsActive());
+
+        } catch (Exception e) {
+            System.out.println("Error on User entityToModelMapper " + e.getMessage());
         }
         return model;
     }

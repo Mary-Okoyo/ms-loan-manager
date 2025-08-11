@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.common;
+package com.example.uhai_pos_api.Common;
 
 public enum Status {
     ACTIVE,

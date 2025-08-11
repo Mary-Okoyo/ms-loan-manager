@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.permission.model;
+package com.example.uhai_pos_api.Security.permission.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

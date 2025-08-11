@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.permission.dto;
+package com.example.uhai_pos_api.Security.permission.dto;
 
 import lombok.Data;
 
