@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.warehouse.model;
+package com.example.uhai_pos_api.Security.warehouse.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

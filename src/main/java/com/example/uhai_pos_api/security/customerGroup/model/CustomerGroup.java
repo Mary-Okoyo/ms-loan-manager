@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.customerGroup.model;
+package com.example.uhai_pos_api.Security.customerGroup.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.security.user.enums;//package com.villagecan.villagecan_service.security.user.enums;
+package com.example.uhai_pos_api.Security.user.enums;//package com.villagecan.villagecan_service.security.user.enums;
 //
 //import lombok.Getter;
 //import lombok.RequiredArgsConstructor;

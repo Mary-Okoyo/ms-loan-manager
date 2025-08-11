@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.utils;
+package com.example.uhai_pos_api.Utils;
 
 
 
