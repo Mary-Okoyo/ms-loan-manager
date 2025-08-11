@@ -28,7 +28,7 @@ public class HouseholdChildController {
         return householdChildService.updateChild(id, child);
     }
 
-    @DeleteMapping("/delete")
+    @PatchMapping("/delete")
     public ApiResponse deleteHouseholdChildren(@Valid @RequestBody Collection<Long> ids) {
         return householdChildService.deleteChildren(ids);
     }
