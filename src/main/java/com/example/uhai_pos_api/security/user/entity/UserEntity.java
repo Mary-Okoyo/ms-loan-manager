@@ -34,6 +34,9 @@ public class UserEntity {
     @Column(length = 191, nullable = false)
     private String email;
 
+    @Column(name = "national_id", length = 30)
+    private String nationalId;
+
     @Column(length = 191, nullable = false)
     private String password;
 

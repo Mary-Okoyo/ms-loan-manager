@@ -12,20 +12,20 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/auth")
+@RequestMapping("api/v1/auth")
 @RequiredArgsConstructor
 public class AuthenticationController {
 
   private final AuthenticationService service;
 
-  @PostMapping("/register")
-  public ResponseEntity<ApiResponse> register(
-      @RequestBody RegisterRequest request
-  ) {
-     return new ResponseEntity<>(service.register(request), HttpStatus.CREATED);
-  }
+//  @PostMapping("/register")
+//  public ResponseEntity<ApiResponse> register(
+//      @RequestBody RegisterRequest request
+//  ) {
+//     return new ResponseEntity<>(service.register(request), HttpStatus.CREATED);
+//  }
 
-  @PostMapping("/login")
+  @PostMapping("login")
   public ResponseEntity<ApiResponse> authenticate(
       @RequestBody AuthenticationRequest request
   ) {
