@@ -40,7 +40,8 @@ public class Utils {
         }
 
         // Format: 5-digit number with leading zeros (e.g., 00026)
-        return String.format("%05d", nextNumber);
+        //return String.format("%05d", nextNumber);
+        return null;
     }
 
 
