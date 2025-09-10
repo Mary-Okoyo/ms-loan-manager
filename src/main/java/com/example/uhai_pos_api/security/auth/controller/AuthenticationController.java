@@ -18,12 +18,12 @@ public class AuthenticationController {
 
   private final AuthenticationService service;
 
-//  @PostMapping("/register")
-//  public ResponseEntity<ApiResponse> register(
-//      @RequestBody RegisterRequest request
-//  ) {
-//     return new ResponseEntity<>(service.register(request), HttpStatus.CREATED);
-//  }
+  @PostMapping("/register")
+  public ResponseEntity<ApiResponse> register(
+      @RequestBody RegisterRequest request
+  ) {
+     return new ResponseEntity<>(service.register(request), HttpStatus.CREATED);
+  }
 
   @PostMapping("login")
   public ResponseEntity<ApiResponse> authenticate(

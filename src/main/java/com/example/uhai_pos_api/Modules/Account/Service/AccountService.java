@@ -13,4 +13,6 @@ public interface AccountService {
     ApiResponse<AccountModel> createOrUpdateAccount(AccountDto accountDto);
 
     ApiResponse<List<AccountEntity>> getAllAccounts();
+
+    ApiResponse<AccountEntity> getAccount(int id);
 }

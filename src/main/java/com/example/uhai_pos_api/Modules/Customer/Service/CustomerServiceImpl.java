@@ -281,6 +281,7 @@ public class CustomerServiceImpl implements CustomerService {
                  .orElseThrow(() -> new NoSuchElementException("Customer not found"));
 
          customerRepo.deleteById(id);
+
          apiResponse.setStatusCode("0");
          apiResponse.setMessage("Customer deleted successfully");
          apiResponse.setData(null);

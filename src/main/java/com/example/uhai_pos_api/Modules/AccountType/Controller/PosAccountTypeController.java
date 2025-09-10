@@ -8,15 +8,14 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/pos/accountType")
+@RequestMapping("api/v1/pos-account-types")
 public class PosAccountTypeController {
 
     @Autowired
     private PosAccountTypeService posAccountTypeService;
 
-    @GetMapping(path = "/getAllAcountTypes",
-            produces = {"application/json; charset=UTF-8"})
-    public ResponseEntity<ApiResponse> getAllAcountTypes(
+    @GetMapping
+    public ResponseEntity<ApiResponse> getAllAccountTypes(
     ) {
         return ResponseEntity.ok(posAccountTypeService.getAllAccountTypes());
     }

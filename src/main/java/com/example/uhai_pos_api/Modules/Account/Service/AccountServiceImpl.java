@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,8 +27,12 @@ public class AccountServiceImpl implements AccountService{
     public ApiResponse<List<AccountEntity>> getAllAccountByAccountTypeId(Integer accountTypeId) {
         ApiResponse<List<AccountEntity>> apiResponse=new ApiResponse<>();
         List<AccountEntity> accountEntityList=accountEntityRepo.getAccountEntityByPosAccountTypeId(accountTypeId);
+
+        if(accountEntityList.isEmpty())
+            throw new NoSuchElementException("Pos Accounts not found under Type Id " + accountTypeId);
+
         apiResponse.setStatusCode("0");
-        apiResponse.setMessage("Accounts fetched successfully");
+        apiResponse.setMessage("Pos Accounts fetched successfully");
         apiResponse.setData(accountEntityList);
         return apiResponse;
     }
@@ -37,7 +42,7 @@ public class AccountServiceImpl implements AccountService{
         ApiResponse<AccountModel> apiResponse = new ApiResponse<>();
 
         if(!posAccountTypeRepo.existsById(accountDto.getAccountTypeId()))
-            throw new NoSuchElementException("Account Type Id does not exist");
+            throw new NoSuchElementException("Pos Account Type Id does not exist");
 
         boolean exists = accountEntityRepo.existsByAccountId(accountDto.getAccountId());
 
@@ -56,7 +61,7 @@ public class AccountServiceImpl implements AccountService{
         AccountModel accountModel = utils.entityToModelMapper(savedEntity);
 
         apiResponse.setStatusCode("0");
-        apiResponse.setMessage(exists ? "Account updated successfully" : "Account created successfully");
+        apiResponse.setMessage(exists ? "Pos Account updated successfully" : "Pos Account created successfully");
         apiResponse.setData(accountModel);
         return apiResponse;
 
@@ -68,8 +73,22 @@ public class AccountServiceImpl implements AccountService{
         List<AccountEntity> accountEntityList = accountEntityRepo.findAll();
 
         apiResponse.setStatusCode("0");
-        apiResponse.setMessage("Accounts fetched successfully");
+        apiResponse.setMessage("Pos Accounts fetched successfully");
         apiResponse.setData(accountEntityList);
+        return apiResponse;
+    }
+
+    @Override
+    public ApiResponse<AccountEntity> getAccount(int id) {
+        ApiResponse<AccountEntity> apiResponse=new ApiResponse<>();
+        AccountEntity entity = accountEntityRepo.findByAccountId(id);
+
+        if(entity == null)
+            throw new NoSuchElementException("Pos Account not found");
+
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Pos Accounts fetched successfully");
+        apiResponse.setData(entity);
         return apiResponse;
     }
 
