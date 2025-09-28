@@ -33,6 +33,7 @@ public class SecurityConfiguration {
     private static final String[] WHITE_LIST_URL = {
             "/api/v1/auth/**",
             "/api/v1/pos-account-types",
+            "api/v1/customers/create-or-update",
             "/api/v1/pos-accounts/by-type-id/**",
             "/v2/api-docs",
             "/v3/api-docs",
