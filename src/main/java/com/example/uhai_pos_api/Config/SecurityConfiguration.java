@@ -35,6 +35,7 @@ public class SecurityConfiguration {
             "/api/v1/pos-account-types",
             "/api/v1/pos-accounts/by-type-id/**",
             "/api/v1/customers/create-or-update",
+            "api/v1/customer-types/by-pos-account-type-id/**",
             "/v2/api-docs",
             "/v3/api-docs",
             "/v3/api-docs/**",
