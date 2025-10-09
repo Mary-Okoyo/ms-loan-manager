@@ -1,7 +1,7 @@
 package com.example.uhai_pos_api.Modules.Sales.Repository;
 
 
-import com.example.uhai_pos_api.Modules.Sales.Dto.LoyaltyIntPoints;
+import com.example.uhai_pos_api.Modules.Sales.Model.LoyaltyIntPoints;
 import com.example.uhai_pos_api.Modules.Sales.Entity.SalesEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

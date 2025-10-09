@@ -1,15 +1,24 @@
 package com.example.uhai_pos_api.Modules.Sales.Service;
 
 
+import com.example.uhai_pos_api.Helper.ApiResponse;
+import com.example.uhai_pos_api.Modules.Account.Repository.AccountRepo;
+import com.example.uhai_pos_api.Modules.Biller.Repository.BillerRepo;
+import com.example.uhai_pos_api.Modules.Customer.Repository.CustomerRepo;
+import com.example.uhai_pos_api.Modules.PaymentMethod.Service.PaymentService;
+import com.example.uhai_pos_api.Modules.PosSetting.Repository.PosSettingRepo;
+import com.example.uhai_pos_api.Modules.Product.Repository.ProductRepo;
+import com.example.uhai_pos_api.Modules.RewardPointSetting.Repository.RewardPointSettingRepo;
+import com.example.uhai_pos_api.Modules.Sales.Model.*;
 import com.example.uhai_pos_api.Modules.Sales.Repository.SalesRepo;
-import com.example.uhai_pos_api.Modules.Sales.Dto.LoyaltyEntries;
-import com.example.uhai_pos_api.Modules.Sales.Dto.LoyaltyIntPoints;
-import com.example.uhai_pos_api.Modules.Sales.Dto.LoyaltyPoints;
 import com.example.uhai_pos_api.Api.RequestHeaders;
 import com.example.uhai_pos_api.Api.Dto.ApiLoyaltyResponse;
 import com.example.uhai_pos_api.Api.HttpService;
+import com.example.uhai_pos_api.Modules.Tax.Repository.TaxRepo;
+import com.example.uhai_pos_api.Modules.Warehouse.Repository.WarehouseRepo;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
@@ -29,6 +38,16 @@ public class SalesServiceImpl implements SalesService {
     private final SalesRepo salesRepo;
     private final HttpService httpService;
     private final ObjectMapper objectMapper;
+
+    private final CustomerRepo customerRepo;
+    private final ProductRepo productRepo;
+    private final WarehouseRepo warehouseRepo;
+    private final BillerRepo billerRepo;
+    private final TaxRepo taxRepo;
+    private final PaymentService paymentService;
+    private final PosSettingRepo posSettingRepo;
+    private final RewardPointSettingRepo rewardPointSettingRepo;
+    private final AccountRepo accountRepo;
 
     Logger logger = Logger.getLogger(SalesServiceImpl.class.getName());
 
@@ -138,6 +157,28 @@ public class SalesServiceImpl implements SalesService {
 
         }
 
+    }
+
+    @Override
+    public ApiResponse getSalesInitialData(int posAccountId) {
+        ApiResponse apiResponse = new ApiResponse<>();
+
+        SalesInitModel salesInitModel = new SalesInitModel();
+        salesInitModel.setCustomers(customerRepo.findActiveCustomersByPosAccountId(posAccountId));
+        salesInitModel.setProducts(productRepo.findSalesProducts(posAccountId, 1));
+        salesInitModel.setWarehouses(warehouseRepo.findByIsActiveAndPosAccountId(1, posAccountId));
+        salesInitModel.setBillers(billerRepo.findByIsActiveAndPosAccountId(1, posAccountId));
+        salesInitModel.setTaxes(taxRepo.findByIsActiveAndPosAccountId(1, posAccountId));
+        salesInitModel.setPaymentMethods(paymentService.getPaymentMethods());
+        salesInitModel.setPosSetting(posSettingRepo.findFirstByPosAccountId(posAccountId));
+        salesInitModel.setRewardPointSetting(rewardPointSettingRepo.findFirstByOrderByIdAsc().orElse(null));
+        salesInitModel.setDefaultAccounts(accountRepo.findByIsActiveAndPosAccountIdAndIsPayment(1, posAccountId, 1));
+
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Sales Initialization data fetched successfully");
+        apiResponse.setData(salesInitModel);
+
+        return apiResponse;
     }
 
 }

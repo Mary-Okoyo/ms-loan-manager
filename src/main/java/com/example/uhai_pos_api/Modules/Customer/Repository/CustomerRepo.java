@@ -2,6 +2,7 @@ package com.example.uhai_pos_api.Modules.Customer.Repository;
 
 
 import com.example.uhai_pos_api.Modules.Customer.Entity.CustomerEntity;
+import com.example.uhai_pos_api.Modules.Sales.Model.SalesInitCustomers;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -40,4 +41,22 @@ public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
     boolean existsByKraPin(String kraPin);
 
     boolean existsByKraPinAndIdNot(String kraPin, Long id);
+
+    @Query("""
+        SELECT
+            c.id AS id,
+            c.name AS name,
+            c.phoneNumber AS phoneNumber,
+            c.email AS email,
+            c.customerGroupId AS customerGroupId,
+            c.loyaltyPoints AS loyaltyPoints,
+            c.memberNo AS memberNo,
+            c.customerType AS customerType,
+            cg.name AS customerGroupName,
+            cg.percentage AS customerGroupPercentage
+        FROM CustomerEntity c
+        JOIN CustomerGroupEntity cg ON cg.id = c.customerGroupId
+        WHERE c.isActive = 1 AND c.posAccntId = :posAccountId
+    """)
+    List<SalesInitCustomers> findActiveCustomersByPosAccountId(@Param("posAccountId") Integer posAccntId);
 }
