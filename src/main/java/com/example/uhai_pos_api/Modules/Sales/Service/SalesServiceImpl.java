@@ -19,8 +19,8 @@ import com.example.uhai_pos_api.Modules.ProductWarehouse.Entity.ProductWarehouse
 import com.example.uhai_pos_api.Modules.ProductWarehouse.Repository.ProductWarehouseRepo;
 import com.example.uhai_pos_api.Modules.RewardPointSetting.Entity.RewardPointSettingEntity;
 import com.example.uhai_pos_api.Modules.RewardPointSetting.Repository.RewardPointSettingRepo;
-import com.example.uhai_pos_api.Modules.Sales.Dto.CartItemDto;
-import com.example.uhai_pos_api.Modules.Sales.Dto.ProcessSalesDto;
+import com.example.uhai_pos_api.Modules.Sales.Dto.CartItemRequest;
+import com.example.uhai_pos_api.Modules.Sales.Dto.ProcessSaleRequest;
 import com.example.uhai_pos_api.Modules.Sales.Entity.SalesEntity;
 import com.example.uhai_pos_api.Modules.Sales.Model.*;
 import com.example.uhai_pos_api.Modules.Sales.Repository.SalesRepo;
@@ -35,7 +35,6 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -204,36 +203,46 @@ public class SalesServiceImpl implements SalesService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ApiResponse processSales(ProcessSalesDto processSalesDto, Integer posAccountId, Integer userId) throws Exception {
+    public ApiResponse processSales(ProcessSaleRequest processSaleRequest, Integer posAccountId, Integer userId) throws Exception {
         ApiResponse apiResponse = new ApiResponse();
         try {
-            Map<String, Object> finalTotals = calculateFinalTotals(processSalesDto.getCartItems());
+            Map<String, Object> finalTotals = calculateFinalTotals(processSaleRequest.getCartItems());
 
-            SalesEntity savedSale = createSaleRecord(processSalesDto, finalTotals, posAccountId, userId);
+            SalesEntity savedSaleEntity = createSaleRecord(processSaleRequest, finalTotals, posAccountId, userId);
 
-            createProductSalesRecords(savedSale.getId(), processSalesDto.getCartItems(), posAccountId, processSalesDto.getWarehouseId());
+            createProductSalesRecords(savedSaleEntity.getId(), processSaleRequest.getCartItems(), posAccountId, processSaleRequest.getWarehouseId());
 
-            createPaymentRecord(savedSale.getId(), userId, processSalesDto, posAccountId, (Double) finalTotals.get("grandTotal"));
+            PaymentEntity savedPaymentEntity = createPaymentRecord(savedSaleEntity.getId(), userId, processSaleRequest, posAccountId, (Double) finalTotals.get("grandTotal"));
 
-            updateCustomerLoyalty(processSalesDto.getCustomerId(), (Double) finalTotals.get("grandTotal"));
+            updateCustomerLoyalty(processSaleRequest.getCustomerId(), (Double) finalTotals.get("grandTotal"));
 
-            distributeProfitToAccounts(savedSale.getId(), (Double) finalTotals.get("grandTotal"), posAccountId);
+            distributeProfitToAccounts(savedSaleEntity.getId(), (Double) finalTotals.get("grandTotal"), posAccountId);
+
+            ProcessedSaleModel saleModel = new ProcessedSaleModel();
+            saleModel.setSaleId(savedSaleEntity.getId());
+            saleModel.setReferenceNo(savedSaleEntity.getReferenceNo());
+            saleModel.setGrandTotal(savedSaleEntity.getGrandTotal());
+            saleModel.setPaidAmount(savedSaleEntity.getPaidAmount());
+            saleModel.setChange(savedPaymentEntity.getChange());
+            saleModel.setLoyaltyPointsEarned(getLoyaltyPointsEarned((Double) finalTotals.get("grandTotal")));
 
             apiResponse.setStatusCode("0");
             apiResponse.setMessage("Sale processed successfully");
+            apiResponse.setData(saleModel);
+
             return apiResponse;
         } catch(Exception e){
             throw new Exception("Sale Processing failed: " + e.getMessage());
         }
     }
 
-    private Map<String, Object> calculateFinalTotals(List<CartItemDto> cartItems) {
+    private Map<String, Object> calculateFinalTotals(List<CartItemRequest> cartItems) {
         Integer totalQuantity = 0;
         Double totalPrice = 0.0;
         Double totalTax = 0.0;
         Double totalDiscount = 0.0;
 
-        for (CartItemDto item : cartItems) {
+        for (CartItemRequest item : cartItems) {
             totalQuantity += item.getQuantity();
             totalPrice += item.getSubTotal();
             totalTax += item.getTaxAmount();
@@ -251,38 +260,38 @@ public class SalesServiceImpl implements SalesService {
         );
     }
 
-    private SalesEntity createSaleRecord(ProcessSalesDto processSalesDto, Map<String, Object> finalTotals, Integer posAccountId, Integer userId){
+    private SalesEntity createSaleRecord(ProcessSaleRequest processSaleRequest, Map<String, Object> finalTotals, Integer posAccountId, Integer userId){
         SalesEntity salesEntity = new SalesEntity();
 
-        salesEntity.setReferenceNo(processSalesDto.getReferenceNo());
+        salesEntity.setReferenceNo(processSaleRequest.getReferenceNo());
         salesEntity.setUserId(userId);
         salesEntity.setCashRegisterId(getCurrentCashRegister(userId));
-        salesEntity.setCustomerId(processSalesDto.getCustomerId());
-        salesEntity.setWarehouseId(processSalesDto.getWarehouseId());
-        salesEntity.setBillerId(processSalesDto.getBillerId());
-        salesEntity.setItem(processSalesDto.getCartItems().size());
+        salesEntity.setCustomerId(processSaleRequest.getCustomerId());
+        salesEntity.setWarehouseId(processSaleRequest.getWarehouseId());
+        salesEntity.setBillerId(processSaleRequest.getBillerId());
+        salesEntity.setItem(processSaleRequest.getCartItems().size());
         salesEntity.setTotalQuantity((BigDecimal) finalTotals.get("totalQuantity"));
         salesEntity.setTotalPrice((BigDecimal) finalTotals.get("totalPrice"));
         salesEntity.setTotalTax((BigDecimal) finalTotals.get("totalTax"));
         salesEntity.setTotalDiscount((BigDecimal) finalTotals.get("totalDiscount"));
         salesEntity.setGrandTotal((BigDecimal) finalTotals.get("grandTotal"));
-        salesEntity.setPaidAmount(BigDecimal.valueOf(processSalesDto.getPaidAmount()));
+        salesEntity.setPaidAmount(BigDecimal.valueOf(processSaleRequest.getPaidAmount()));
 
         //Payment status: 4 = Paid, 3 = Partial
-        salesEntity.setPaymentStatus(processSalesDto.getPaidAmount() >= (Double) finalTotals.get("grandTotal") ? 4 : 3);
+        salesEntity.setPaymentStatus(processSaleRequest.getPaidAmount() >= (Double) finalTotals.get("grandTotal") ? 4 : 3);
 
         salesEntity.setSaleStatus(1);       //Completed
         salesEntity.setCurrencyId(4);      //KES
         salesEntity.setExchangeRate(BigDecimal.valueOf(1));
         salesEntity.setPosAccountId(posAccountId);
-        salesEntity.setPaymentMethod(processSalesDto.getPaymentMethod());
+        salesEntity.setPaymentMethod(processSaleRequest.getPaymentMethod());
 
         return salesRepo.save(salesEntity);
 
     }
 
-    private void createProductSalesRecords(Integer saleId, List<CartItemDto> cartItems, Integer posAccountId, Integer warehouseId){
-        for (CartItemDto item: cartItems) {
+    private void createProductSalesRecords(Integer saleId, List<CartItemRequest> cartItems, Integer posAccountId, Integer warehouseId){
+        for (CartItemRequest item: cartItems) {
             ProductSalesEntity productSalesEntity = new ProductSalesEntity();
 
             productSalesEntity.setSaleId(saleId);
@@ -315,19 +324,19 @@ public class SalesServiceImpl implements SalesService {
         productRepo.save(productEntity);
     }
 
-    private void createPaymentRecord(Integer saleId, Integer userId, ProcessSalesDto processSalesDto, Integer posAccountId, Double grandTotal){
+    private PaymentEntity createPaymentRecord(Integer saleId, Integer userId, ProcessSaleRequest processSaleRequest, Integer posAccountId, Double grandTotal){
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setPaymentReference("spr-"  + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")));
         paymentEntity.setUserId(userId);
         paymentEntity.setSaleId(saleId);
         paymentEntity.setCashRegisterId(getCurrentCashRegister(userId));
-        paymentEntity.setAccountId(getPaymentAccount(processSalesDto.getPaymentMethod()));
-        paymentEntity.setAmount(processSalesDto.getPaidAmount());
-        paymentEntity.setChange(Math.max(0, processSalesDto.getPaidAmount() - grandTotal));
-        paymentEntity.setPayingMethod(processSalesDto.getPaymentMethod());
+        paymentEntity.setAccountId(getPaymentAccount(processSaleRequest.getPaymentMethod()));
+        paymentEntity.setAmount(processSaleRequest.getPaidAmount());
+        paymentEntity.setChange(Math.max(0, processSaleRequest.getPaidAmount() - grandTotal));
+        paymentEntity.setPayingMethod(processSaleRequest.getPaymentMethod());
         paymentEntity.setPosAccountId(posAccountId);
 
-        paymentRepo.save(paymentEntity);
+        return paymentRepo.save(paymentEntity);
     }
 
     private void updateCustomerLoyalty(Long customerId, Double grandTotal){

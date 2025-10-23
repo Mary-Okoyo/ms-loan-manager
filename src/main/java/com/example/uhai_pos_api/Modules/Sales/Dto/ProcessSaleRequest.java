@@ -10,7 +10,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcessSalesDto {
+public class ProcessSaleRequest {
 
     @NotNull(message = "Customer Id is required")
     @Min(value = 1, message = "Customer Id must be greater than 0")
@@ -38,7 +38,7 @@ public class ProcessSalesDto {
     @NotEmpty(message = "Cart items are required and cannot be empty")
     @Size(min = 1, message = "At least one cart item is required")
     @Valid
-    private List<CartItemDto> cartItems;
+    private List<CartItemRequest> cartItems;
 
     @NotBlank(message = "Reference No is required")
     private String referenceNo;

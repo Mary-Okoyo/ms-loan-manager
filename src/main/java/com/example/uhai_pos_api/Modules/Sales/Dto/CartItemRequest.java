@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CartItemDto {
+public class CartItemRequest {
     private Integer quantity;
     private Double subTotal;
     private Double taxAmount;

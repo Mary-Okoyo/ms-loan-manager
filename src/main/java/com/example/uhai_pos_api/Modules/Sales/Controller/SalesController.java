@@ -2,7 +2,7 @@ package com.example.uhai_pos_api.Modules.Sales.Controller;
 
 
 import com.example.uhai_pos_api.Helper.ApiResponse;
-import com.example.uhai_pos_api.Modules.Sales.Dto.ProcessSalesDto;
+import com.example.uhai_pos_api.Modules.Sales.Dto.ProcessSaleRequest;
 import com.example.uhai_pos_api.Modules.Sales.Service.SalesService;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -26,11 +26,11 @@ public class SalesController {
 
     @GetMapping(path = "process")
     public ResponseEntity<ApiResponse> processSales(
-            @RequestBody ProcessSalesDto processSalesDto,
+            @RequestBody ProcessSaleRequest processSaleRequest,
             @RequestParam Integer posAccountId,
             @RequestParam Integer userId
     ) throws Exception {
-        return ResponseEntity.ok(salesService.processSales(processSalesDto, posAccountId, userId));
+        return ResponseEntity.ok(salesService.processSales(processSaleRequest, posAccountId, userId));
     }
 
 }
