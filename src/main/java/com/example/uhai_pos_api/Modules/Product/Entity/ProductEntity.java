@@ -58,7 +58,7 @@ public class ProductEntity {
     private BigDecimal wholesalePrice;
 
     @Column(name = "qty", precision = 10, scale = 2)
-    private BigDecimal quantity;
+    private Double quantity;
 
     @Column(name = "alert_quantity", precision = 10, scale = 2)
     private BigDecimal alertQuantity;

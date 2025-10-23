@@ -36,7 +36,7 @@ public class SalesEntity {
     private Integer queue;
 
     @Column(name = "customer_id", nullable = false)
-    private Integer customerId;
+    private Long customerId;
 
     @Column(name = "warehouse_id", nullable = false)
     private Integer warehouseId;

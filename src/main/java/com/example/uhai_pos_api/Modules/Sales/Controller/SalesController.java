@@ -2,6 +2,7 @@ package com.example.uhai_pos_api.Modules.Sales.Controller;
 
 
 import com.example.uhai_pos_api.Helper.ApiResponse;
+import com.example.uhai_pos_api.Modules.Sales.Dto.ProcessSalesDto;
 import com.example.uhai_pos_api.Modules.Sales.Service.SalesService;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,15 @@ public class SalesController {
             @RequestParam @Min(value = 1, message = "Pos Account Id must be greater than 0") int posAccountId
     ) {
         return ResponseEntity.ok(salesService.getSalesInitialData(posAccountId));
+    }
+
+    @GetMapping(path = "process")
+    public ResponseEntity<ApiResponse> processSales(
+            @RequestBody ProcessSalesDto processSalesDto,
+            @RequestParam Integer posAccountId,
+            @RequestParam Integer userId
+    ) throws Exception {
+        return ResponseEntity.ok(salesService.processSales(processSalesDto, posAccountId, userId));
     }
 
 }
