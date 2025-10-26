@@ -1,5 +1,6 @@
 package com.example.uhai_pos_api.Modules.Customer.Entity;
 
+import com.example.uhai_pos_api.Modules.CustomerGroup.Entity.CustomerGroupEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -195,4 +196,9 @@ public class CustomerEntity {
 
     @Column(name = "posted", columnDefinition = "tinyint(1) default 0")
     private boolean posted;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_group_id")
+    private CustomerGroupEntity customerGroup;
+
 }

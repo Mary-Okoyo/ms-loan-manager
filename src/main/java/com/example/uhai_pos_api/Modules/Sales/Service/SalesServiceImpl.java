@@ -12,6 +12,8 @@ import com.example.uhai_pos_api.Modules.Payment.Repository.PaymentRepo;
 import com.example.uhai_pos_api.Modules.PaymentMethod.Service.PaymentService;
 import com.example.uhai_pos_api.Modules.PosSetting.Repository.PosSettingRepo;
 import com.example.uhai_pos_api.Modules.Product.Entity.ProductEntity;
+import com.example.uhai_pos_api.Modules.Product.Model.ProductSearchModel;
+import com.example.uhai_pos_api.Modules.Product.Repository.Dto.ProductSearchInt;
 import com.example.uhai_pos_api.Modules.Product.Repository.ProductRepo;
 import com.example.uhai_pos_api.Modules.ProductSales.Entity.ProductSalesEntity;
 import com.example.uhai_pos_api.Modules.ProductSales.Repository.ProductSalesRepo;
@@ -19,6 +21,8 @@ import com.example.uhai_pos_api.Modules.ProductWarehouse.Entity.ProductWarehouse
 import com.example.uhai_pos_api.Modules.ProductWarehouse.Repository.ProductWarehouseRepo;
 import com.example.uhai_pos_api.Modules.RewardPointSetting.Entity.RewardPointSettingEntity;
 import com.example.uhai_pos_api.Modules.RewardPointSetting.Repository.RewardPointSettingRepo;
+import com.example.uhai_pos_api.Modules.Sales.Dto.AddToCartRequest;
+import com.example.uhai_pos_api.Modules.Sales.Dto.CalcLoyaltyPointsRequest;
 import com.example.uhai_pos_api.Modules.Sales.Dto.CartItemRequest;
 import com.example.uhai_pos_api.Modules.Sales.Dto.ProcessSaleRequest;
 import com.example.uhai_pos_api.Modules.Sales.Entity.SalesEntity;
@@ -183,20 +187,104 @@ public class SalesServiceImpl implements SalesService {
     public ApiResponse getSalesInitialData(int posAccountId) {
         ApiResponse apiResponse = new ApiResponse<>();
 
-        SalesInitModel salesInitModel = new SalesInitModel();
-        salesInitModel.setCustomers(customerRepo.findActiveCustomersByPosAccountId(posAccountId));
-        salesInitModel.setProducts(productRepo.findSalesProducts(posAccountId, 1));
-        salesInitModel.setWarehouses(warehouseRepo.findByIsActiveAndPosAccountId(1, posAccountId));
-        salesInitModel.setBillers(billerRepo.findByIsActiveAndPosAccountId(1, posAccountId));
-        salesInitModel.setTaxes(taxRepo.findByIsActiveAndPosAccountId(1, posAccountId));
-        salesInitModel.setPaymentMethods(paymentService.getPaymentMethods());
-        salesInitModel.setPosSetting(posSettingRepo.findFirstByPosAccountId(posAccountId));
-        salesInitModel.setRewardPointSetting(rewardPointSettingRepo.findFirstByOrderByIdAsc().orElse(null));
-        salesInitModel.setDefaultAccounts(accountRepo.findByIsActiveAndPosAccountIdAndIsPayment(1, posAccountId, 1));
+        InitialSalesModel initialSalesModel = new InitialSalesModel();
+        initialSalesModel.setCustomers(customerRepo.findActiveCustomersByPosAccountId(posAccountId));
+        initialSalesModel.setProducts(productRepo.findSalesProducts(posAccountId, 1));
+        initialSalesModel.setWarehouses(warehouseRepo.findByIsActiveAndPosAccountId(1, posAccountId));
+        initialSalesModel.setBillers(billerRepo.findByIsActiveAndPosAccountId(1, posAccountId));
+        initialSalesModel.setTaxes(taxRepo.findByIsActiveAndPosAccountId(1, posAccountId));
+        initialSalesModel.setPaymentMethods(paymentService.getPaymentMethods());
+        initialSalesModel.setPosSetting(posSettingRepo.findFirstByPosAccountId(posAccountId));
+        initialSalesModel.setRewardPointSetting(rewardPointSettingRepo.findFirstByOrderByIdAsc().orElse(null));
+        initialSalesModel.setDefaultAccounts(accountRepo.findByIsActiveAndPosAccountIdAndIsPayment(1, posAccountId, 1));
 
         apiResponse.setStatusCode("0");
         apiResponse.setMessage("Sales Initialization data fetched successfully");
-        apiResponse.setData(salesInitModel);
+        apiResponse.setData(initialSalesModel);
+
+        return apiResponse;
+    }
+
+    @Override
+    public ApiResponse searchProducts(Integer posAccountId, Integer warehouseId, String productName, String productCode, String categoryName) {
+        List<ProductSearchInt> products = productRepo.searchRealTimeStock(warehouseId, posAccountId, productName, productCode, categoryName);
+
+        if(products.isEmpty())
+            throw new NoSuchElementException("Product searched not found");
+
+        List<ProductSearchModel> productSearchModels = products.stream().map(p -> new ProductSearchModel(
+                p.getId(),
+                p.getName(),
+                p.getCode(),
+                p.getPrice(),
+                p.getCategoryName() != null ? p.getCategoryName() : "",
+                p.getBrandTitle() != null ? p.getBrandTitle() : "",
+                p.getStockQuantity() != null ? p.getStockQuantity() : 0.0,
+                p.getStockPrice() != null ? p.getStockPrice() : p.getPrice(),
+                p.getTaxRate() != null ? p.getTaxRate() : 0.0,
+                p.getTaxMethod(),
+                p.getStockQuantity().compareTo(0.0) > 0
+        )).toList();
+
+        ApiResponse apiResponse = new ApiResponse();
+
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Product search done successfully");
+        apiResponse.setData(productSearchModels);
+
+        return apiResponse;
+    }
+
+    @Override
+    public ApiResponse addToCart(AddToCartRequest addToCartRequest) {
+        ProductWarehouseEntity stock = productWarehouseRepo.findFirstByProductIdOrderByIdDesc(addToCartRequest.getProductId())
+                                                  .orElseThrow(() -> new NoSuchElementException("Latest product warehouse record not found"));
+
+        if(stock.getQuantity() < addToCartRequest.getQuantity()){
+            double available = stock.getQuantity() > 0 ? stock.getQuantity() : 0;
+            throw new IllegalArgumentException("'Insufficient stock. Available: " + available);
+        }
+
+        ApiResponse apiResponse = new ApiResponse();
+
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Product added to cart");
+        //apiResponse.setData(productSearchModels);
+
+        return null;
+    }
+
+    @Override
+    public ApiResponse calculateLoyaltyPoints(CalcLoyaltyPointsRequest request) {
+        RewardPointSettingEntity settingsFromDb = rewardPointSettingRepo.findFirstByOrderByIdAsc()
+                .orElseThrow(() -> new NoSuchElementException("Reward Point Setting not found"));
+
+        CustomerEntity customerFromDb = customerRepo.findById(request.getCustomerId())
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
+
+        double pointsEarned = 0;
+        double pointsValue = 0;
+
+        if (settingsFromDb != null && settingsFromDb.isActive()) {
+            if (request.getGrandTotal() >= settingsFromDb.getMinimumAmount()) {
+                pointsEarned = Math.floor(request.getGrandTotal() / settingsFromDb.getPerPointAmount());
+                pointsValue = pointsEarned * (settingsFromDb.getPointValue() != null ? settingsFromDb.getPointValue() : 1);
+            }
+        }
+
+        double totalPointsAfter = (customerFromDb.getLoyaltyPoints() != null ? customerFromDb.getLoyaltyPoints() : 0) + pointsEarned;
+
+        CalcLoyaltyPointsModel model = CalcLoyaltyPointsModel.builder()
+                .pointEarned(pointsEarned)
+                .pointsValue(pointsValue)
+                .totalPointsAfter(totalPointsAfter)
+                .build();
+
+        ApiResponse apiResponse = new ApiResponse();
+
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Loyalty points calculated successfully");
+        apiResponse.setData(model);
 
         return apiResponse;
     }

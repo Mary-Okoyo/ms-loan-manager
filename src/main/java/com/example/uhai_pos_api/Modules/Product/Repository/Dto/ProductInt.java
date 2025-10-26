@@ -1,4 +1,4 @@
-package com.example.uhai_pos_api.Modules.Product.Dto;
+package com.example.uhai_pos_api.Modules.Product.Repository.Dto;
 
 public interface ProductInt {
 

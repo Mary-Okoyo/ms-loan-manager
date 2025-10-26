@@ -1,8 +1,9 @@
 package com.example.uhai_pos_api.Modules.Product.Repository;
 
-import com.example.uhai_pos_api.Modules.Product.Dto.ProductInt;
+import com.example.uhai_pos_api.Modules.Product.Repository.Dto.ProductInt;
+import com.example.uhai_pos_api.Modules.Product.Repository.Dto.ProductSearchInt;
 import com.example.uhai_pos_api.Modules.Product.Entity.ProductEntity;
-import com.example.uhai_pos_api.Modules.Sales.Model.SalesInitProducts;
+import com.example.uhai_pos_api.Modules.Sales.Model.InitialSalesProducts;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -68,9 +69,50 @@ public interface ProductRepo extends JpaRepository<ProductEntity, Integer> {
     AND p.posAccountId = :posAccountId
   """
     )
-    List<SalesInitProducts> findSalesProducts(
+    List<InitialSalesProducts> findSalesProducts(
             @Param("posAccountId") Integer posAccountId,
             @Param("warehouseId") Integer warehouseId
+    );
+
+    @Query(
+            value = """
+     SELECT
+        p.id AS id,
+        p.name AS name,
+        p.code AS code,
+        p.price AS price,
+        p.cost,
+        p.tax_id,
+        p.tax_method AS taxMethod,
+        p.is_variant,
+        c.name as categoryName,
+        b.title as brandTitle,
+        t.rate as taxRate,
+        pw.qty as stockQuantity,
+        pw.price as stockPrice
+     FROM products p
+     LEFT JOIN categories c ON p.category_id = c.id
+     LEFT JOIN brands b ON p.brand_id = b.id
+     LEFT JOIN taxes t ON p.tax_id = t.id
+     LEFT JOIN product_warehouse pw ON p.id = pw.product_id AND pw.warehouse_id  ?
+     WHERE p.is_active  1
+     AND p.pos_accnt_id  ?
+     AND (p.name LIKE ? OR p.code LIKE ? OR c.name LIKE ?)
+    """, nativeQuery = true
+    )
+    List<ProductSearchInt> searchRealTimeStock(Integer warehouseId, Integer posAccountId, String name, String code, String categoryName);
+
+    @Query(
+    value = """
+        SELECT DISTINCT p FROM products p
+        LEFT JOIN taxes t ON t.id = p.tax_id
+        LEFT JOIN warehouses w ON w.id = p.warehouse_id
+        WHERE p.id = :productId
+        AND w.warehouseId = :warehouseId
+    """, nativeQuery = true)
+    ProductSearchInt findProductWithTaxAndWarehouse(
+            @Param("productId") Long productId,
+            @Param("warehouseId") Long warehouseId
     );
 
 }

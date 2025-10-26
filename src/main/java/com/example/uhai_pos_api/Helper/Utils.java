@@ -12,7 +12,7 @@ import com.example.uhai_pos_api.Modules.Customer.Model.CustomerModel;
 import com.example.uhai_pos_api.Modules.HouseholdChild.Model.HouseholdChildModel;
 import com.example.uhai_pos_api.Modules.HouseholdChild.Repository.HouseholdChildRepo;
 import com.example.uhai_pos_api.Modules.Customer.Repository.CustomerRepo;
-import com.example.uhai_pos_api.Modules.Product.Dto.ProductInt;
+import com.example.uhai_pos_api.Modules.Product.Repository.Dto.ProductInt;
 import com.example.uhai_pos_api.Modules.Product.Model.ProductModel;
 import com.example.uhai_pos_api.Security.user.entity.UserEntity;
 import com.example.uhai_pos_api.Security.user.model.UserModel;

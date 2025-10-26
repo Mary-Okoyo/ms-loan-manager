@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface ProductWarehouseRepo  extends JpaRepository<ProductWarehouseEntity, Integer> {
     Optional<ProductWarehouseEntity> findFirstByProductIdAndWarehouseId(Integer productId, Integer warehouseId);
+
+    Optional<ProductWarehouseEntity> findFirstByProductIdOrderByIdDesc(Integer productId);
 }

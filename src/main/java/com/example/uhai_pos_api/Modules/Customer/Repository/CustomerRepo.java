@@ -2,7 +2,7 @@ package com.example.uhai_pos_api.Modules.Customer.Repository;
 
 
 import com.example.uhai_pos_api.Modules.Customer.Entity.CustomerEntity;
-import com.example.uhai_pos_api.Modules.Sales.Model.SalesInitCustomers;
+import com.example.uhai_pos_api.Modules.Sales.Model.InitialSalesCustomers;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -58,5 +58,12 @@ public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
         JOIN CustomerGroupEntity cg ON cg.id = c.customerGroupId
         WHERE c.isActive = 1 AND c.posAccntId = :posAccountId
     """)
-    List<SalesInitCustomers> findActiveCustomersByPosAccountId(@Param("posAccountId") Integer posAccntId);
+    List<InitialSalesCustomers> findActiveCustomersByPosAccountId(@Param("posAccountId") Integer posAccntId);
+
+    @Query("""
+        SELECT c FROM CustomerEntity c
+        LEFT JOIN FETCH c.customerGroup
+        WHERE c.id = :customerId
+    """)
+    Optional<CustomerEntity> findCustomerWithGroup(@Param("customerId") Long customerId);
 }
