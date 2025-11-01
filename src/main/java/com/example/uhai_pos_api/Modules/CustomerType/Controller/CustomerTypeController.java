@@ -9,13 +9,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/pos/customerType")
+@RequestMapping("api/v1/customer-types")
 public class CustomerTypeController {
 
     @Autowired
     private CustomerTypeService customerTypeService;
 
-    @GetMapping(path = "/getByPosAccountType/{accountTypeId}")
+    @GetMapping(path = "/by-pos-account-type-id/{accountTypeId}")
     public ResponseEntity<ApiResponse> getByAccountType(
         @PathVariable("accountTypeId") Integer accountTypeId
     ) {

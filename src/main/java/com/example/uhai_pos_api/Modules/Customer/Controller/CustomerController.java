@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/pos/customer")
+@RequestMapping("api/v1/customers")
 @RequiredArgsConstructor
 public class CustomerController {
 
@@ -23,7 +23,7 @@ public class CustomerController {
     private final ObjectMapper objectMapper;
 
 
-    @PostMapping("/createOrUpdateCustomer")
+    @PostMapping("create-or-update")
     public ResponseEntity<ApiResponse> createOrUpdateCustomer(@RequestBody String jsonPayload) throws Exception {
         // Step 1: Extract the customerType string without binding yet
         JsonNode jsonNode = objectMapper.readTree(jsonPayload);
@@ -38,30 +38,31 @@ public class CustomerController {
         return new ResponseEntity<>(customerService.createOrUpdateCustomer((CustomerDto) dto), isUpdate ? HttpStatus.OK : HttpStatus.CREATED);
     }
 
-    @GetMapping(path = "/getCustomerById",
+    @GetMapping(path = "{id}",
             produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> getCustomerById(
-            @RequestParam("id")int id
+            @PathVariable int id
     ) {
         return ResponseEntity.ok(customerService.getCustomerById(id));
     }
 
-    @GetMapping(path = "/getCustomerByPosAccntId",
+    @GetMapping(path = "by-pos-account-id/{posAccountId}",
             produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> getCustomerByPosAccntId(
-            @RequestParam("posAccntId")int posAccntId
+            @PathVariable int posAccountId
     ) {
-        return ResponseEntity.ok(customerService.getCustomerByPosAccntId(posAccntId));
+        return ResponseEntity.ok(customerService.getCustomerByPosAccntId(posAccountId));
     }
-    @GetMapping(path = "/deleteCustomerById",
+
+    @DeleteMapping(path = "delete/{id}",
             produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> deleteCustomerById(
-            @RequestParam("id")int id
+            @PathVariable  int id
     ) {
         return ResponseEntity.ok(customerService.deleteCustomerById(id));
     }
-    @GetMapping(path = "/searchCustomer",
-            produces = {"application/json; charset=UTF-8"})
+
+    @GetMapping(produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> searchCustomer(
             @RequestParam String nationalId,
             @RequestParam String memberNo
