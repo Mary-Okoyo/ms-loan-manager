@@ -12,22 +12,22 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/pos/product")
+@RequestMapping("api/v1/products")
 public class ProductController {
 
     @Autowired
     private ProductService productService;
 
-    @GetMapping(path = "/findByCategory/{categoryId}",produces = {"application/json; charset=UTF-8"})
+    @GetMapping(produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> getProductsByCategory(
-            @PathVariable("categoryId") int categoryId
+            @RequestParam("categoryId") int categoryId
     ) {
         return ResponseEntity.ok(productService.getProductsByCategory(categoryId));
     }
 
-    @GetMapping(path = "/featured/findByPosAccountId/{posAccountId}", produces = {"application/json; charset=UTF-8"})
+    @GetMapping(path = "featured", produces = {"application/json; charset=UTF-8"})
     public ResponseEntity<ApiResponse> getFeaturedProducts(
-            @PathVariable("posAccountId") int posAccountId,
+            @RequestParam("posAccountId") int posAccountId,
             @PageableDefault(size = 15) @ParameterObject Pageable pageable
     ) {
         return ResponseEntity.ok(productService.getFeaturedProducts(posAccountId, pageable));

@@ -18,7 +18,8 @@ public class CustomerDto {
     @NotBlank(message = "Full name is required")
     private String fullName;
 
-    @NotBlank(message = "Email is required")
+    @NotBlank(message = "Email address is required")
+    @Email(message = "Please enter a valid email address")
     private String email;
 
     @NotBlank(message = "Primary phone is required")

@@ -77,10 +77,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     public ApiResponse authenticate(AuthenticationRequest request) {
         try {
             authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
             );
 
-            UserEntity userEntity = getUserDetails(request.getUsername());
+            UserEntity userEntity = getUserDetails(request.getEmail());
 
             ApiResponse apiResponse = new ApiResponse();
 
@@ -96,9 +96,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
     }
     
-    private UserEntity getUserDetails(String username){
-        return userRepository.findByName(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+    private UserEntity getUserDetails(String email){
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("Email address not found"));
     }
 
     private AuthenticationResponse createAuthResponse(UserEntity userEntity){

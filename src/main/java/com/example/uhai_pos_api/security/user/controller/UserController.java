@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("user")
+@RequestMapping("api/v1/users")
 @RequiredArgsConstructor
 public class UserController {
 //    private final UserService service;
@@ -60,11 +60,11 @@ public class UserController {
     return ResponseEntity.ok(userService.activate(id));
     }
 
-    @GetMapping("/findByPosCode/{posCode}")
-    public ResponseEntity<ApiResponse> findByPosCode(
-            @PathVariable("posCode") Integer posCode
+    @GetMapping
+    public ResponseEntity<ApiResponse> findByPosAccountId(
+            @RequestParam Integer posAccountId
     ) {
-        return ResponseEntity.ok(userService.fetchUsers(posCode));
+        return ResponseEntity.ok(userService.fetchUsers(posAccountId));
     }
 
 }

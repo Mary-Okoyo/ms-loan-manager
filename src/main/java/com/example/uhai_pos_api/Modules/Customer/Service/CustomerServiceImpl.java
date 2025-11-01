@@ -1,6 +1,6 @@
 package com.example.uhai_pos_api.Modules.Customer.Service;
 
-import com.example.uhai_pos_api.Modules.Account.Repository.AccountEntityRepo;
+import com.example.uhai_pos_api.Modules.PosAccount.Repository.PosAccountRepo;
 import com.example.uhai_pos_api.Modules.Customer.Api.LoyaltyCustomerDto;
 import com.example.uhai_pos_api.Modules.Customer.Dto.CustomerDto;
 import com.example.uhai_pos_api.Modules.Customer.Model.CustomerModel;
@@ -38,7 +38,7 @@ public class CustomerServiceImpl implements CustomerService {
     String createCustomerToLoyaltyUrl;
 
     private final CustomerRepo customerRepo;
-    private final AccountEntityRepo accountEntityRepo;
+    private final PosAccountRepo posAccountRepo;
     private final CustomerTypeMappingService customerTypeMappingService;
     private final Utils utils;
     private final HttpService httpService;
@@ -75,7 +75,7 @@ public class CustomerServiceImpl implements CustomerService {
                  throw new DataIntegrityViolationException("Email already exists");
             }
 
-            if(!accountEntityRepo.existsByAccountId(dto.getPosAccntId())){
+            if(!posAccountRepo.existsByAccountId(dto.getPosAccntId())){
                 throw new EntityNotFoundException("Pos Account does not exist");
             }
 
@@ -281,6 +281,7 @@ public class CustomerServiceImpl implements CustomerService {
                  .orElseThrow(() -> new NoSuchElementException("Customer not found"));
 
          customerRepo.deleteById(id);
+
          apiResponse.setStatusCode("0");
          apiResponse.setMessage("Customer deleted successfully");
          apiResponse.setData(null);

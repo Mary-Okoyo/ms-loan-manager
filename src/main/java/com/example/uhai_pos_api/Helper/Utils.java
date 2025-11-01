@@ -1,8 +1,8 @@
 package com.example.uhai_pos_api.Helper;
 
 
-import com.example.uhai_pos_api.Modules.Account.Entity.AccountEntity;
-import com.example.uhai_pos_api.Modules.Account.Model.AccountModel;
+import com.example.uhai_pos_api.Modules.PosAccount.Entity.PosAccountEntity;
+import com.example.uhai_pos_api.Modules.PosAccount.Model.PosAccountModel;
 import com.example.uhai_pos_api.Modules.Category.Entity.CategoryEntity;
 import com.example.uhai_pos_api.Modules.Category.Model.CategoryModel;
 import com.example.uhai_pos_api.Modules.CustomerType.Mapping.CustomerTypeMappingService;
@@ -109,8 +109,8 @@ public class Utils {
         return customerModel;
     }
 
-    public AccountModel entityToModelMapper(AccountEntity entity) {
-        AccountModel model = new  AccountModel();
+    public PosAccountModel entityToModelMapper(PosAccountEntity entity) {
+        PosAccountModel model = new PosAccountModel();
         try {
 
             model.setAccountEmail(entity.getAccountEmail());

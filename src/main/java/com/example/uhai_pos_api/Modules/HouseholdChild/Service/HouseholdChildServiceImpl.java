@@ -12,7 +12,6 @@ import com.example.uhai_pos_api.Modules.HouseholdChild.Repository.HouseholdChild
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 import java.util.*;
 
 @Service
@@ -64,17 +63,17 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
         Optional<HouseholdChildEntity> childOpt = Optional.ofNullable(householdChildRepo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Household child not found")));
 
-            Optional<CustomerEntity> customerOpt = Optional.ofNullable(customerRepo.getCustomerEntityByLocation(childDto.getParentNationalId())
-                    .orElseThrow(() -> new NoSuchElementException("Customer not found")));
+        Optional<CustomerEntity> customerOpt = Optional.ofNullable(customerRepo.getCustomerEntityByLocation(childDto.getParentNationalId())
+                .orElseThrow(() -> new NoSuchElementException("Customer not found")));
 
-                CustomerEntity customer = customerOpt.get();
-                HouseholdChildEntity child = childOpt.get();
+        CustomerEntity customer = customerOpt.get();
+        HouseholdChildEntity child = childOpt.get();
 
-                createOrUpdateChild(childDto, customer, child);
+        createOrUpdateChild(childDto, customer, child);
 
-                apiResponse.setStatusCode("0");
-                apiResponse.setMessage("Household child updated successfully");
-                apiResponse.setData(utils.entityToModelMapper(child));
+        apiResponse.setStatusCode("0");
+        apiResponse.setMessage("Household child updated successfully");
+        apiResponse.setData(utils.entityToModelMapper(child));
 
 
         return apiResponse;
@@ -82,7 +81,7 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
 
     @Override
     public ApiResponse deleteChildren(Collection<Long> ids) {
-        ApiResponse apiResponse = new ApiResponse();
+            ApiResponse apiResponse = new ApiResponse();
 
             List<Long> existingIds = householdChildRepo.findByIdIn(ids).stream().map(HouseholdChildEntity::getId).toList();
 
@@ -106,13 +105,17 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
 
             apiResponse.setData(null);
 
-        return apiResponse;
+            return apiResponse;
     }
 
     @Override
     public ApiResponse findByPosCode(Integer posCode) {
         ApiResponse apiResponse = new ApiResponse();
         List<HouseholdChildEntity> entities = householdChildRepo.findByPosAccntId(posCode);
+
+        if(entities.isEmpty())
+            throw new NoSuchElementException("Household children not found under Pos Code " + posCode);
+
         List<HouseholdChildModel> models = new ArrayList<>();
 
         for (HouseholdChildEntity entity: entities)
@@ -128,6 +131,10 @@ public class HouseholdChildServiceImpl implements HouseholdChildService{
     public ApiResponse searchByParentNationalId(String parentNationalId) {
         ApiResponse apiResponse = new ApiResponse();
         List<HouseholdChildEntity> entities = householdChildRepo.searchByCustomerEntity_Location(parentNationalId);
+
+        if(entities.isEmpty())
+            throw new NoSuchElementException("Household children not found under National Id " + parentNationalId);
+
         List<HouseholdChildModel> models = new ArrayList<>();
 
         for (HouseholdChildEntity entity: entities)

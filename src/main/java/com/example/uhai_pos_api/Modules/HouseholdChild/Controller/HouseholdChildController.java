@@ -12,34 +12,34 @@ import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping("/pos/householdChild")
+@RequestMapping("api/v1/household-children")
 public class HouseholdChildController {
 
     @Autowired
     private HouseholdChildService householdChildService;
 
-    @PostMapping("/create")
+    @PostMapping("create")
     public ApiResponse createHouseholdChildren(@Valid @RequestBody List<HouseholdChildDto> children) {
         return householdChildService.createChildren(children);
     }
 
-    @PutMapping("/update/{id}")
+    @PutMapping("update/{id}")
     public ApiResponse updateHouseholdChild(@PathVariable Long id, @Valid @RequestBody HouseholdChildDto child) {
         return householdChildService.updateChild(id, child);
     }
 
-    @PatchMapping("/delete")
+    @PatchMapping("bulk-delete")
     public ApiResponse deleteHouseholdChildren(@Valid @RequestBody Collection<Long> ids) {
         return householdChildService.deleteChildren(ids);
     }
 
-    @GetMapping("/findByPosCode/{posCode}")
-    public ApiResponse findHouseholdChildrenByPosCode(@PathVariable Integer posCode) {
-        return householdChildService.findByPosCode(posCode);
+    @GetMapping("by-pos-account-id/{posAccountId}")
+    public ApiResponse findHouseholdChildrenByPosCode(@PathVariable Integer posAccountId) {
+        return householdChildService.findByPosCode(posAccountId);
     }
 
-    @GetMapping("/searchByParentNationalId")
-    public ApiResponse searchHouseholdChildrenByParentNationalId(@RequestParam String parentNationalId) {
+    @GetMapping("by-parent-national-id/{parentNationalId}")
+    public ApiResponse searchHouseholdChildrenByParentNationalId(@PathVariable String parentNationalId) {
         return householdChildService.searchByParentNationalId(parentNationalId);
     }
 

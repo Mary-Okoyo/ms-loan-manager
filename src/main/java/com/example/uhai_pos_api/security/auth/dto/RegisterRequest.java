@@ -2,6 +2,7 @@ package com.example.uhai_pos_api.Security.auth.dto;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,6 +22,7 @@ public class RegisterRequest {
   private String username;
 
   @NotBlank(message = "Email address is required")
+  @Email(message = "Please enter a valid email address")
   private String email;
 
   @NotBlank(message = "Password is required")
