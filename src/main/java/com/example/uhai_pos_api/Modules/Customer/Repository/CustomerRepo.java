@@ -12,10 +12,21 @@ import java.util.Optional;
 
 @Repository
 public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
-    @Query("SELECT c.memberNo FROM CustomerEntity c" +
-            " WHERE c.posAccntId=:posAccntId " +
-            "and c.memberNo IS NOT NULL ORDER BY c.id DESC LIMIT 1")
+//    @Query("SELECT c.memberNo FROM CustomerEntity c" +
+//            " WHERE c.posAccntId=:posAccntId " +
+//            "and c.memberNo IS NOT NULL ORDER BY c.id DESC LIMIT 1")
+//    String findLatestMemberNo(@Param("posAccntId") Integer posAccntId);
+
+    @Query(value = "SELECT Memberno " +
+            "FROM customers " +
+            "WHERE pos_accnt_id = :posAccntId " +
+            "ORDER BY CAST(Memberno AS UNSIGNED) DESC " +
+            "LIMIT 1",
+            nativeQuery = true)
     String findLatestMemberNo(@Param("posAccntId") Integer posAccntId);
+
+    List<CustomerEntity> findCustomerEntitiesByPosAccntIdAndMemberNoIsNull(int posAccntId);
+
 
     List<CustomerEntity> findCustomerEntitiesByPosAccntId(int posAccntId);
 

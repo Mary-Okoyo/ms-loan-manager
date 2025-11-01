@@ -139,7 +139,7 @@ public class CustomerServiceImpl implements CustomerService {
 
             if (!isUpdate) {
                 entity.setCreatedAt(LocalDateTime.now());
-                entity.setMemberNo(utils.generateNextMemberNo(dto.getPosAccntId()));
+                entity.setMemberNo(null);
             }else{
                 entity.setUpdatedAt(LocalDateTime.now());
             }
