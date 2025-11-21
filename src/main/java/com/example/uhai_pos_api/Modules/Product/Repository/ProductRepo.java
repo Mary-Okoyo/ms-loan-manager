@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductRepo extends JpaRepository<ProductEntity, Integer> {
 
@@ -94,25 +95,29 @@ public interface ProductRepo extends JpaRepository<ProductEntity, Integer> {
      LEFT JOIN categories c ON p.category_id = c.id
      LEFT JOIN brands b ON p.brand_id = b.id
      LEFT JOIN taxes t ON p.tax_id = t.id
-     LEFT JOIN product_warehouse pw ON p.id = pw.product_id AND pw.warehouse_id  ?
+     LEFT JOIN product_warehouse pw ON p.id = pw.product_id AND pw.warehouse_id  :warehouseId
      WHERE p.is_active  1
-     AND p.pos_accnt_id  ?
-     AND (p.name LIKE ? OR p.code LIKE ? OR c.name LIKE ?)
+     AND p.pos_accnt_id  :posAccountId
+     AND (p.name LIKE :search OR p.code LIKE :search OR c.name LIKE :search)
     """, nativeQuery = true
     )
-    List<ProductSearchInt> searchRealTimeStock(Integer warehouseId, Integer posAccountId, String name, String code, String categoryName);
+    List<ProductSearchInt> searchRealTimeStock(
+            @Param("posAccountId") Integer posAccountId,
+            @Param("warehouseId") Integer warehouseId,
+            @Param("search") String search
+    );
 
     @Query(
     value = """
         SELECT DISTINCT p FROM products p
-        LEFT JOIN taxes t ON t.id = p.tax_id
+        LEFT JOIN FETCH taxes t ON t.id = p.tax_id
         LEFT JOIN warehouses w ON w.id = p.warehouse_id
         WHERE p.id = :productId
         AND w.warehouseId = :warehouseId
     """, nativeQuery = true)
-    ProductSearchInt findProductWithTaxAndWarehouse(
-            @Param("productId") Long productId,
-            @Param("warehouseId") Long warehouseId
+    Optional<ProductEntity> findProductWithTaxAndWarehouse(
+            @Param("productId") Integer productId,
+            @Param("warehouseId") Integer warehouseId
     );
 
 }

@@ -74,6 +74,6 @@ public class AccountEntity {
     private String shortDescription;
 
     @Column(precision = 5, scale = 2)
-    private Double percentage;
+    private BigDecimal percentage;
 
 }

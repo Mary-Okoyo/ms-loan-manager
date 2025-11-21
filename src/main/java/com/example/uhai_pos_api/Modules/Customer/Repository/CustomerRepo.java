@@ -60,10 +60,22 @@ public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
     """)
     List<InitialSalesCustomers> findActiveCustomersByPosAccountId(@Param("posAccountId") Integer posAccntId);
 
-    @Query("""
-        SELECT c FROM CustomerEntity c
-        LEFT JOIN FETCH c.customerGroup
-        WHERE c.id = :customerId
-    """)
-    Optional<CustomerEntity> findCustomerWithGroup(@Param("customerId") Long customerId);
+//    @Query("""
+//        SELECT c FROM CustomerEntity c
+//        LEFT JOIN FETCH c.customerGroup
+//        WHERE c.id = :customerId
+//    """)
+//    Optional<CustomerEntity> findCustomerWithGroup(@Param("customerId") Long customerId);
+
+//    @Query("""
+//       SELECT c FROM CustomerEntity c
+//       LEFT JOIN FETCH c.customerGroup
+//       LEFT JOIN FETCH c.deposits
+//       WHERE c.id = :id AND c.posAccntId = :posAccntId
+//    """)
+//    Optional<CustomerEntity> findCustomerWithGroupAndDeposits(
+//            Long id,
+//            Integer posAccntId
+//    );
+
 }

@@ -1,6 +1,7 @@
 package com.example.uhai_pos_api.Security.auth.service.impl;
 
 
+import com.example.uhai_pos_api.Security.auth.dto.UserPrincipal;
 import com.example.uhai_pos_api.Security.auth.service.JwtService;
 import com.example.uhai_pos_api.Security.user.entity.UserEntity;
 import io.jsonwebtoken.Claims;
@@ -32,6 +33,7 @@ public class JwtServiceImpl implements JwtService {
         claims.put("userId", userEntity.getId());
         claims.put("username", userEntity.getName());
         claims.put("email", userEntity.getEmail());
+        claims.put("posAccountId", userEntity.getPosAccountId());
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -53,8 +55,17 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public String extractTokenSubject(String token) {
-        return parseToken(token).getSubject();
+    public UserPrincipal extractUserPrincipal(String token) {
+        Claims claims = parseToken(token);
+
+        if(claims == null)
+            return null;
+
+        return new UserPrincipal(
+                Integer.valueOf(claims.get("userId").toString()),
+                claims.getSubject(),
+                Integer.valueOf(claims.get("posAccountId").toString())
+        );
     }
 
     private SecretKey getSigningKey(){

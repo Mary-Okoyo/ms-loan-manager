@@ -13,8 +13,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import java.io.IOException;
+import com.example.uhai_pos_api.Security.auth.dto.UserPrincipal;
 
 @Component
 @RequiredArgsConstructor
@@ -35,26 +35,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         final String token = authHeader.substring(7);
-        String username;
+
+        UserPrincipal userPrincipal;
 
         try {
-            username = jwtService.extractTokenSubject(token);
+            userPrincipal = jwtService.extractUserPrincipal(token);
         } catch (Exception e) {
             setUnauthorizedResponse(response, "Invalid or malformed token. Please log in again.");
             return;
         }
 
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (userPrincipal != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+
             if (jwtService.validateJwt(token)) {
+
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
-                                username,
+                                userPrincipal,
                                 null,
-                                null // user roles from db
+                                null
                         );
 
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
+
             } else {
                 setUnauthorizedResponse(response, "Session expired or token is invalid. Please log in again.");
                 return;
@@ -79,4 +83,3 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
 }
-

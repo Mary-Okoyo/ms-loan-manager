@@ -1,12 +1,14 @@
 package com.example.uhai_pos_api.Modules.Customer.Entity;
 
 import com.example.uhai_pos_api.Modules.CustomerGroup.Entity.CustomerGroupEntity;
+import com.example.uhai_pos_api.Modules.Deposit.Entity.DepositEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "customers")
@@ -196,9 +198,12 @@ public class CustomerEntity {
 
     @Column(name = "posted", columnDefinition = "tinyint(1) default 0")
     private boolean posted;
+//
+//    @ManyToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(name = "customer_group_id")
+//    private CustomerGroupEntity customerGroup;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_group_id")
-    private CustomerGroupEntity customerGroup;
+    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
+    private List<DepositEntity> deposits;
 
 }
