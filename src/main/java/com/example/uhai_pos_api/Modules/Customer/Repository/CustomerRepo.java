@@ -20,6 +20,9 @@ public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
             nativeQuery = true)
     String findLatestMemberNo(@Param("posAccntId") Integer posAccntId);
 
+    List<CustomerEntity> findCustomerEntitiesByPosAccntIdAndMemberNoIsNull(int posAccntId);
+
+
     List<CustomerEntity> findCustomerEntitiesByPosAccntId(int posAccntId);
 
     List<CustomerEntity> findCustomerEntitiesByPosAccntIdAndMemberNoIsNull(int posAccntId);
