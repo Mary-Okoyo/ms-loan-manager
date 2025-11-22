@@ -31,8 +31,8 @@ public class TaxEntity {
     @Column(length = 191, nullable = false)
     private String name;
 
-    @Column(nullable = false)
-    private Double rate;
+    @Column(precision = 15, scale = 2)
+    private BigDecimal rate;
 
     @Column(name = "is_active", columnDefinition = "tinyint(1)")
     private Integer isActive;

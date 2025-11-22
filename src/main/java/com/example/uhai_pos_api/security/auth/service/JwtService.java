@@ -1,6 +1,7 @@
 package com.example.uhai_pos_api.Security.auth.service;
 
 
+import com.example.uhai_pos_api.Security.auth.dto.UserPrincipal;
 import com.example.uhai_pos_api.Security.user.entity.UserEntity;
 
 public interface JwtService {
@@ -8,5 +9,5 @@ public interface JwtService {
 
     Boolean validateJwt(String token);
 
-    String extractTokenSubject(String token);
+    UserPrincipal extractUserPrincipal(String token);
 }

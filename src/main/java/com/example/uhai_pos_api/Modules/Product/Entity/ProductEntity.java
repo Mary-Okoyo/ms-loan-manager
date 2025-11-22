@@ -1,10 +1,11 @@
 package com.example.uhai_pos_api.Modules.Product.Entity;
 
+
+import com.example.uhai_pos_api.Modules.Tax.Entity.TaxEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -78,7 +79,7 @@ public class ProductEntity {
     @Column(name = "last_date")
     private LocalDate lastDate;
 
-    @Column(name = "tax_id")
+    @Column(name = "tax_id", insertable = false, updatable = false)
     private Integer taxId;
 
     @Column(name = "tax_method")
@@ -151,4 +152,8 @@ public class ProductEntity {
 
     @Column(name = "pos_accnt_id", nullable = false)
     private Integer posAccountId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tax_id")
+    private TaxEntity taxEntity;
 }

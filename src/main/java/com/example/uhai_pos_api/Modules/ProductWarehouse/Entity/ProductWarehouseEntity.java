@@ -55,4 +55,5 @@ public class ProductWarehouseEntity {
 
     @Column(name = "pos_accnt_id", columnDefinition = "int(11) default 1", nullable = false)
     private Integer posAccountId;
+    
 }

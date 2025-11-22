@@ -1,7 +1,7 @@
 package com.example.uhai_pos_api.Modules.Product.Service;
 
 
-import com.example.uhai_pos_api.Modules.Product.Dto.ProductInt;
+import com.example.uhai_pos_api.Modules.Product.Repository.Dto.ProductInt;
 import com.example.uhai_pos_api.Modules.Product.Model.ProductModel;
 import com.example.uhai_pos_api.Helper.ApiResponse;
 import com.example.uhai_pos_api.Helper.Utils;
