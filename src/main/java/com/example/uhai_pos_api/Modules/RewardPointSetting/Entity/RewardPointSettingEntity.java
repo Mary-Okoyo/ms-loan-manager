@@ -40,7 +40,7 @@ public class RewardPointSettingEntity {
     private String type;
 
     @Column(name = "is_active", columnDefinition = "tinyint(1)", nullable = false)
-    private Integer isActive;
+    private boolean active;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

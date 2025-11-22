@@ -36,7 +36,7 @@ public class SalesEntity {
     private Integer queue;
 
     @Column(name = "customer_id", nullable = false)
-    private Integer customerId;
+    private Long customerId;
 
     @Column(name = "warehouse_id", nullable = false)
     private Integer warehouseId;
@@ -47,49 +47,49 @@ public class SalesEntity {
     @Column(name = "item", nullable = false)
     private Integer item;
 
-    @Column(name = "total_qty", nullable = false)
+    @Column(name = "total_qty", precision = 15, scale = 2, nullable = false)
     private BigDecimal totalQuantity;
 
-    @Column(name = "total_discount", nullable = false)
+    @Column(name = "total_discount", precision = 15, scale = 2, nullable = false)
     private BigDecimal totalDiscount;
 
-    @Column(name = "total_tax", nullable = false)
+    @Column(name = "total_tax", precision = 15, scale = 2, nullable = false)
     private BigDecimal totalTax;
 
-    @Column(name = "total_price", nullable = false)
+    @Column(name = "total_price", precision = 15, scale = 2, nullable = false)
     private BigDecimal totalPrice;
 
-    @Column(name = "grand_total", nullable = false)
+    @Column(name = "grand_total", precision = 15, scale = 2, nullable = false)
     private BigDecimal grandTotal;
 
     @Column(name = "currency_id")
     private Integer currencyId;
 
-    @Column(name = "exchange_rate")
+    @Column(name = "exchange_rate", precision = 15, scale = 2)
     private BigDecimal exchangeRate;
 
-    @Column(name = "order_tax_rate")
+    @Column(name = "order_tax_rate", precision = 15, scale = 2)
     private BigDecimal orderTaxRate;
 
-    @Column(name = "order_tax")
+    @Column(name = "order_tax", precision = 15, scale = 2)
     private BigDecimal orderTax;
 
     @Column(name = "order_discount_type", length = 191)
     private String orderDiscountType;
 
-    @Column(name = "order_discount_value")
+    @Column(name = "order_discount_value", precision = 15, scale = 2)
     private BigDecimal orderDiscountValue;
 
-    @Column(name = "order_discount")
+    @Column(name = "order_discount", precision = 15, scale = 2)
     private BigDecimal orderDiscount;
 
     @Column(name = "coupon_id")
     private Integer couponId;
 
-    @Column(name = "coupon_discount")
+    @Column(name = "coupon_discount", precision = 15, scale = 2)
     private BigDecimal couponDiscount;
 
-    @Column(name = "shipping_cost")
+    @Column(name = "shipping_cost", precision = 15, scale = 2)
     private BigDecimal shippingCost;
 
     @Column(name = "sale_status", nullable = false)
@@ -101,7 +101,7 @@ public class SalesEntity {
     @Column(name = "document", length = 191)
     private String document;
 
-    @Column(name = "paid_amount", nullable = false)
+    @Column(name = "paid_amount", precision = 15, scale = 2, nullable = false)
     private BigDecimal paidAmount;
 
     @Column(name = "sale_note", columnDefinition = "TEXT")

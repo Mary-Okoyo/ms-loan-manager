@@ -2,7 +2,7 @@ package com.example.uhai_pos_api.Modules.Sales.Model;
 
 import java.math.BigDecimal;
 
-public interface SalesInitProducts {
+public interface InitialSalesProducts {
 
     Long getId();
     String getName();

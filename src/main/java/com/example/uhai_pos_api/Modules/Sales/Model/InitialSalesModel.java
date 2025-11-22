@@ -19,10 +19,10 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class SalesInitModel {
-    private List<SalesInitCustomers> customers;
+public class InitialSalesModel {
+    private List<InitialSalesCustomers> customers;
 
-    private List<SalesInitProducts> products;
+    private List<InitialSalesProducts> products;
 
     private List<WarehouseEntity> warehouses;
 

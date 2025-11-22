@@ -1,6 +1,6 @@
 package com.example.uhai_pos_api.Modules.Sales.Model;
 
-public interface SalesInitCustomers {
+public interface InitialSalesCustomers {
 
     Long getId();
     String getName();
