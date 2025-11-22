@@ -25,24 +25,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class Utils {
-
-    private final CustomerRepo customerRepo;
     private final HouseholdChildRepo householdChildRepo;
-    private final CustomerTypeMappingService customerTypeMappingService;
-
-    public String generateNextMemberNo(Integer posAccntId) {
-
-        String latestMemberNo = customerRepo.findLatestMemberNo(posAccntId);
-
-        int nextNumber = 1;
-        if (latestMemberNo != null && latestMemberNo.matches("\\d+")) {
-            nextNumber = Integer.parseInt(latestMemberNo) + 1;
-        }
-
-        // Format: 5-digit number with leading zeros (e.g., 00026)
-        return String.format("%05d", nextNumber);
-    }
-
 
     public  String toJson(Object obj) {
         ObjectMapper mapper = new ObjectMapper();

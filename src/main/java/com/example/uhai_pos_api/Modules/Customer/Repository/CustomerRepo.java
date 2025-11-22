@@ -3,6 +3,7 @@ package com.example.uhai_pos_api.Modules.Customer.Repository;
 
 import com.example.uhai_pos_api.Modules.Customer.Entity.CustomerEntity;
 import com.example.uhai_pos_api.Modules.Sales.Model.InitialSalesCustomers;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,12 +14,15 @@ import java.util.Optional;
 
 @Repository
 public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
-    @Query("SELECT c.memberNo FROM CustomerEntity c" +
-            " WHERE c.posAccntId=:posAccntId " +
-            "and c.memberNo IS NOT NULL ORDER BY c.id DESC LIMIT 1")
+    @Query(value = "SELECT c.memberNo FROM customers c " +
+            "WHERE c.pos_accnt_id = :posAccntId AND c.Memberno IS NOT NULL " +
+            "ORDER BY c.id DESC LIMIT 1",
+            nativeQuery = true)
     String findLatestMemberNo(@Param("posAccntId") Integer posAccntId);
 
     List<CustomerEntity> findCustomerEntitiesByPosAccntId(int posAccntId);
+
+    List<CustomerEntity> findCustomerEntitiesByPosAccntIdAndMemberNoIsNull(int posAccntId);
 
     Optional<CustomerEntity> findById(Long id);
 
@@ -77,5 +81,6 @@ public interface CustomerRepo extends JpaRepository<CustomerEntity, Long> {
 //            Long id,
 //            Integer posAccntId
 //    );
+
 
 }
