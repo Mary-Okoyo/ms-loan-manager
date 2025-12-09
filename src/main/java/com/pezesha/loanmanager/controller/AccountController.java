@@ -23,4 +23,9 @@ public class AccountController {
     public WsResponse delete(@PathVariable @NotBlank(message = "Account Number must not be blank") String accountNumber) {
         return service.delete(accountNumber);
     }
+
+    @PostMapping("delete/{accountNumber}")
+    public WsResponse delete(@PathVariable @NotBlank(message = "Account Number must not be blank") String accountNumber) {
+        return service.delete(accountNumber);
+    }
 }
