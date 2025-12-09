@@ -1,74 +1,24 @@
 spring:
- profiles:
-   active: production
----
-spring:
-  config:
-   activate:
-     on-profile: development
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${MYSQL_USER:uhaiafri_pos_api}
-    password: ${MYSQL_PASSWORD:PAunr5anBYL2kHTHxe2E}
-    url: jdbc:mysql://${MYSQL_HOST:uhai.africa}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:uhaiafri_test_last}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     hikari:
       maxLifetime: 25000
       idleTimeout: 20000
       keepaliveTime: 15000
+  sql:
+    init:
+      mode: embedded
+  h2:
+    console:
+      enabled: true
   jpa:
     hibernate:
       ddl-auto: update
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
-  main:
-    allow-circular-references: true
-    allow-bean-definition-overriding: true
-
-post-points-to-loyalty-url: ${POST_POINTS_TO_LOYALTY_URL:https://uhailoyaltyapi-uat.up.railway.app/api/v1/loyalty/history/record}
-create-customer-to-loyalty-url: ${CREATE_CUSTOMER_TO_LOYALTY_URL:https://uhailoyaltyapi-uat.up.railway.app/api/v1/customers/create}
-
-application:
-  security:
-    jwt:
-      secret-key: ${JWT_SECRET_KEY:a-string-secret-at-least-256-bits-long}
-
----
-spring:
-  config:
-   activate:
-     on-profile: production
-  datasource:
-   driver-class-name: com.mysql.cj.jdbc.Driver
-   username: ${MYSQLUSER}
-   password: ${MYSQL_ROOT_PASSWORD}
-   url: jdbc:${MYSQL_PRIVATE_URL}
-   hikari:
-
-      maxLifetime: 25000    # 30 minutes
-      idleTimeout: 20000     # 10 minutes
-      keepaliveTime: 15000   # 5 minutes
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
-  main:
-    allow-circular-references: true
-    allow-bean-definition-overriding: true
-
-post-points-to-loyalty-url: ${POST_POINTS_TO_LOYALTY_URL}
-create-customer-to-loyalty-url: ${CREATE_CUSTOMER_TO_LOYALTY_URL}
-
-application:
-  security:
-    jwt:
-      secret-key: ${JWT_SECRET_KEY}
-      #expiration: ${JWT_EXPIRATION}
-#      refresh-token:
-#        expiration: ${JWT_REFRESH_TOKEN_EXPIRATION}
-
+    database-platform: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
 
 
 
